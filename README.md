@@ -3,9 +3,9 @@
 🇵🇱 [Polska wersja](README.pl.md)
 
 > [!WARNING]
-> Work in progress. The learning and monitoring modules and the boiler connections are in
-> place; the thermostat and the settings follow. Until then the integration loads without doing
-> anything. Keep your current thermostat in control.
+> Work in progress. The thermostat, the boiler connections and the monitoring are in place; the
+> setup screens follow in 0.4, so the integration cannot be added from the interface yet. Keep
+> your current thermostat in control.
 
 A Home Assistant integration for **underfloor heating with a gas boiler whose lowest power is
 above what the house needs**. Instead of a heating curve and a PID it keeps a heat budget:
@@ -32,8 +32,9 @@ developed on a De Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenT
 2. **Boiler connections** (0.2): OpenTherm Gateway over serial/network and MQTT, ESPHome,
    EMS-ESP, an on/off switch; flame tracking and the boiler state; the minimum setpoint
    calibration; the manufacturers; a learn-only mode that sends the boiler nothing.
-3. The thermostat: one control path through the heat budget, with a fallback to modulation on
-   the coldest days; a learn-only mode to run next to an existing thermostat first.
+3. **The thermostat** (0.3): one control path through the heat budget, with a fallback to
+   modulation on the coldest days, and its entities; on the first start it takes over what
+   SAT learned for the same boiler, leaving SAT's files as they are for a switch back.
 4. Settings, room loops, schedules, presence, windows, hot water, repair issues; documentation.
 
 ## Field report

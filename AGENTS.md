@@ -29,7 +29,21 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
   `boiler_stats.py`, `boiler_diagnostics.py`, `service_report.py`: monitoring.
 - `readings.py`: what other entities report (power, rooms, weather, water meter, humidity).
 - `warm_weather.py`, `window_detection.py`, `presence.py`, `hot_water_schedule.py`: extras the
-  thermostat will use.
+  thermostat uses.
+- `climate.py` (`HeatBudgetClimate`): the one control path. Each step the heat budget learns
+  and decides the block: a block burns at the calibrated minimum setpoint with the modulation
+  at its minimum, a pause sends the off setpoint, and an overloaded budget modulates at the
+  maximum setpoint with the modulation capped to the need. Around it: the flow guard, the
+  relight hold after hot water, heating kept on between blocks, frost protection, warm weather,
+  presets, presence, windows, hot water, monitors and the loop measurement. No PID, heating
+  curve or PWM.
+- `rooms.py`: whether a room thermostat's valve is open.
+- `sat_import.py`: on the first start copies SAT's learned state for the same boiler (heat
+  budget, flame, totals, diagnostics, mould) and its calibrated setpoint; SAT's files are only
+  read.
+- `sensor.py`, `binary_sensor.py`, `button.py`, `number.py`, `serial/sensor.py`,
+  `serial/binary_sensor.py`: the entities. `config_flow.py` is a placeholder until the setup
+  screens.
 - `coordinator.py` (`BoilerCoordinator`): the backend contract; `coordinator_factory.py` maps the
   configured mode to `serial/` (pyotgw), `mqtt/` (OpenTherm Gateway and EMS-ESP), `esphome/`,
   `switch/` or `fake/` (tests). Backends advertise what they can do through `supports_*`.
@@ -38,10 +52,6 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
   water reheats; `BlockState` is what the heat budget plans), `overshoot_protection.py` (the
   minimum setpoint calibration, run at the maximum setpoint), `manufacturer.py` and
   `manufacturers/`, `entity_ids.py` (English entity IDs).
-
-Tests that need the whole integration set up or its translations (the MQTT gateway commands,
-the boiler temperature tracker through the climate, English entity IDs, the flame restore) come
-back with the thermostat.
 
 Modules other than the entities do not depend on Home Assistant beyond storage and states, and
 have unit tests next to them in `tests/`.

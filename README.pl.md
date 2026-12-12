@@ -3,9 +3,9 @@
 🇬🇧 [English version](README.md)
 
 > [!WARNING]
-> Prace w toku. Moduły nauki i monitoringu oraz połączenia z kotłem są gotowe; termostat
-> i ustawienia dojdą w kolejnych wersjach. Do tego czasu integracja się wczytuje, ale nic nie
-> robi. Sterowanie zostaw obecnemu termostatowi.
+> Prace w toku. Termostat, połączenia z kotłem i monitoring są gotowe; ekrany konfiguracji
+> dojdą w 0.4, więc integracji nie da się jeszcze dodać z interfejsu. Sterowanie zostaw
+> obecnemu termostatowi.
 
 Integracja Home Assistanta dla **ogrzewania podłogowego z kotłem gazowym, którego najmniejsza
 moc jest większa od tego, czego potrzebuje dom**. Zamiast krzywej grzewczej i PID prowadzi
@@ -33,8 +33,9 @@ Powstał na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTh
 2. **Połączenia z kotłem** (0.2): OpenTherm Gateway przez port/sieć i MQTT, ESPHome,
    EMS-ESP, przełącznik wł./wył.; śledzenie płomienia i stan kotła; kalibracja minimalnej
    nastawy; producenci; tryb tylko nauki, w którym nic nie jest wysyłane do kotła.
-3. Termostat: jedna ścieżka sterowania przez budżet ciepła, z przejściem na modulację
-   w największe mrozy; tryb tylko nauki, żeby najpierw działał obok obecnego termostatu.
+3. **Termostat** (0.3): jedna ścieżka sterowania przez budżet ciepła, z przejściem na
+   modulację w największe mrozy, i jego encje; przy pierwszym starcie przejmuje to, czego SAT
+   nauczył się dla tego samego kotła, a pliki SAT zostawia bez zmian na wypadek powrotu.
 4. Ustawienia, pętle pokojowe, harmonogramy, obecność, okna, ciepła woda, komunikaty
    w Naprawach; dokumentacja.
 
