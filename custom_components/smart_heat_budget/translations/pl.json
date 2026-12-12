@@ -10,8 +10,7 @@
       "maximum_setpoint_below_minimum_setpoint": "Nastawa bloku nie może być wyższa od maksymalnej temperatury zasilania.",
       "invalid_device": "Nieprawidłowe urządzenie: użyj socket://host:port albo /dev/….",
       "connection": "Nie można połączyć się z bramką.",
-      "unable_to_calibrate": "Kalibracja przerwana ({reason}). Wpisz nastawę bloku ręcznie.",
-      "sat_still_connected": "SAT jest nadal połączony z bramką, która przyjmuje jedno połączenie. Najpierw wyłącz wpis SAT, potem spróbuj ponownie."
+      "unable_to_calibrate": "Kalibracja przerwana ({reason}). Wpisz nastawę bloku ręcznie."
     },
     "progress": {
       "calibration": "Szukanie temperatury zasilania, którą kocioł utrzymuje na minimalnej mocy…\n\nTo trwa do około 40 minut."
@@ -21,22 +20,10 @@
         "title": "Smart Heat Budget Controller",
         "description": "Jak podłączony jest kocioł?",
         "menu_options": {
-          "sat": "Przejmij z SAT",
           "mosquitto": "MQTT (OpenTherm Gateway, EMS-ESP)",
           "esphome": "ESPHome OpenTherm",
           "serial": "OpenTherm Gateway (port szeregowy lub sieć)",
           "switch": "Przełącznik wł./wył."
-        }
-      },
-      "sat": {
-        "title": "Przejmij z SAT",
-        "description": "Kopiuje połączenie, czujniki, termostaty pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik. Tego, czego SAT się nauczył, nie kopiuje: budżet ciepła uczy się domu od nowa. Gdyby było potrzebne, wyeksportuj to w SAT akcją sat.export_learning i przywróć akcją smart_heat_budget.restore_from_sat_export.\n\nDla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno połączenie.",
-        "data": {
-          "sat_entry": "Wpis SAT",
-          "learn_only": "Na razie tylko nauka"
-        },
-        "data_description": {
-          "learn_only": "Zalecane na pierwsze dni: ta integracja się uczy i obserwuje, a steruje termostat kotła. Wyłącz w ustawieniach, gdy plan będzie wyglądał dobrze."
         }
       },
       "mosquitto": {
@@ -94,11 +81,13 @@
         "data": {
           "inside_sensor_entity_id": "Temperatura w środku",
           "outside_sensor_entity_id": "Temperatura na zewnątrz",
-          "humidity_sensor_entity_id": "Wilgotność w środku"
+          "humidity_sensor_entity_id": "Wilgotność w środku",
+          "learn_only": "Tylko nauka"
         },
         "data_description": {
           "outside_sensor_entity_id": "Czujniki albo encje pogody; używany jest pierwszy, który podaje wartość.",
-          "humidity_sensor_entity_id": "Do ryzyka pleśni i porad o wietrzeniu."
+          "humidity_sensor_entity_id": "Do ryzyka pleśni i porad o wietrzeniu.",
+          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła. Zalecane na pierwsze dni; wyłączysz w Konfiguruj → Ogólne."
         }
       },
       "rooms": {
@@ -163,7 +152,7 @@
           "sensor_max_value_age": "Maksymalny wiek odczytu temperatury"
         },
         "data_description": {
-          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje obecny termostat. Na pierwsze dni po przejściu z SAT.",
+          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła.",
           "maximum_setpoint": "Używana, gdy dom potrzebuje więcej niż minimalna moc i kocioł moduluje. Dla wylewki najwyżej 45–50 °C.",
           "minimum_setpoint": "Temperatura zasilania, którą kocioł utrzymuje na minimalnej mocy, znaleziona przez kalibrację. Na niej palą się bloki.",
           "frost_protection_temperature": "Po wyłączeniu pokój o tej temperaturze jest grzany wodą 30 °C, aż ogrzeje się o 1 °C; potem kocioł wraca do swojego termostatu. 0 wyłącza.",
@@ -405,6 +394,10 @@
         "file": {
           "name": "Plik",
           "description": "Nazwa pliku eksportu w folderze konfiguracji."
+        },
+        "force": {
+          "name": "Wymuś",
+          "description": "Musi być włączone: wybrane części tego, czego integracja się nauczyła, zostaną zastąpione."
         },
         "parts": {
           "name": "Części",
@@ -865,6 +858,9 @@
     },
     "export_outside_config": {
       "message": "Podaj tylko nazwę pliku w folderze konfiguracji."
+    },
+    "not_forced": {
+      "message": "Zaznacz wymuszenie, żeby zastąpić to, czego integracja się nauczyła, danymi z eksportu."
     }
   },
   "issues": {

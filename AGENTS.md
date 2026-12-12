@@ -38,15 +38,15 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   presets, presence, windows, hot water, monitors and the loop measurement. No PID, heating
   curve or PWM.
 - `rooms.py`: whether a room thermostat's valve is open.
-- `sat_import.py`: `sat_settings` maps a SAT entry's connection and settings for the setup;
-  what SAT learned is not copied, the budget learns from scratch. In an emergency the
-  `restore_from_sat_export` action (`services.py`) puts chosen parts of the file SAT's
-  `export_learning` action wrote back into an entry: it unloads the entry first, so the unload's
-  own save does not overwrite the restored stores, then sets it up again.
+- `sat_restore.py`: nothing is taken from SAT by itself, the budget learns from scratch. Only
+  the `restore_from_sat_export` action (`services.py`), with a file named by hand and `force`
+  set, puts chosen parts of the file SAT's `export_learning` action wrote back into an entry:
+  it unloads the entry first, so the unload's own save does not overwrite the restored stores,
+  then sets it up again.
 - `sensor.py`, `binary_sensor.py`, `button.py`, `number.py`, `serial/sensor.py`,
   `serial/binary_sensor.py`: the entities.
-- `config_flow.py`: setup (taking over from SAT through `sat_import.sat_settings`, or a
-  connection, sensors, rooms, block setpoint calibration and manufacturer) and the options,
+- `config_flow.py`: setup (connection, sensors with learn-only, rooms, block setpoint
+  calibration and manufacturer) and the options,
   grouped as general, presets, heat budget, rooms and windows, boiler, hot water and presence.
   Options are stored flat; an `advanced` section is merged in.
 - `coordinator.py` (`BoilerCoordinator`): the backend contract; `coordinator_factory.py` maps the

@@ -1,4 +1,4 @@
-"""Tests for restoring what SAT learned from its export, in an emergency."""
+"""Tests for restoring what SAT learned from its export, only when forced."""
 
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from homeassistant.helpers.storage import Store
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smart_heat_budget.const import CONF_MINIMUM_SETPOINT, DOMAIN
-from custom_components.smart_heat_budget.sat_import import (
+from custom_components.smart_heat_budget.sat_restore import (
     ExportError,
     export_path,
     read_export,
@@ -66,6 +66,7 @@ async def test_the_chosen_parts_are_restored(hass: HomeAssistant) -> None:
         {
             "config_entry_id": entry.entry_id,
             "file": "sat_export_salon.json",
+            "force": True,
             "parts": ["flame", "block_setpoint"],
         },
     )
@@ -91,6 +92,7 @@ async def test_the_heat_budget_survives_the_reload(hass: HomeAssistant) -> None:
         {
             "config_entry_id": entry.entry_id,
             "file": "sat_export_salon.json",
+            "force": True,
             "parts": ["heat_budget"],
         },
     )
@@ -102,11 +104,31 @@ async def test_the_heat_budget_survives_the_reload(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_nothing_is_restored_without_force(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    await write_export(hass, "sat_export_salon.json", EXPORT)
+
+    with pytest.raises(ServiceValidationError) as error:
+        await restore(
+            hass,
+            {"config_entry_id": entry.entry_id, "file": "sat_export_salon.json", "force": False},
+        )
+
+    assert error.value.translation_key == "not_forced"
+    flame: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.flame")
+    stored = await flame.async_load()
+    assert stored is None or "pwm_burns_cut_short" not in stored
+    assert CONF_MINIMUM_SETPOINT not in entry.options
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_a_missing_file_is_reported(hass: HomeAssistant) -> None:
     entry = await setup_entry(hass)
 
     with pytest.raises(ServiceValidationError) as error:
-        await restore(hass, {"config_entry_id": entry.entry_id, "file": "nothing.json"})
+        await restore(
+            hass, {"config_entry_id": entry.entry_id, "file": "nothing.json", "force": True}
+        )
 
     assert error.value.translation_key == "export_not_found"
     assert await hass.config_entries.async_unload(entry.entry_id)

@@ -16,6 +16,11 @@ restore_from_sat_export:
       example: sat_export_salon_20261212_2130.json
       selector:
         text:
+    force:
+      required: true
+      default: false
+      selector:
+        boolean:
     parts:
       required: false
       default:

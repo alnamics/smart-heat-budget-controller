@@ -34,31 +34,29 @@ Controller** w Ustawienia → Urządzenia i usługi.
 
 ## Przejście z SAT
 
-1. Dla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno
-   połączenie. Przez MQTT obie integracje mogą działać obok siebie.
-2. Dodaj integrację i wybierz **Przejmij z SAT**. Kopiuje połączenie, czujniki, termostaty
-   pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik (krzywa grzewcza, PID i PWM
-   go nie mają). Tego, czego SAT się nauczył, nie kopiuje: budżet ciepła uczy się domu od nowa.
-3. Na pierwsze dni zostaw **Tylko nauka**. Integracja czyta kocioł i się uczy, ale nic do niego
-   nie wysyła, więc steruje termostat kotła. Porównaj plan (`heat_need_kw`, `heat_block_minutes`)
-   z tym, co robi dom.
-4. Wyłącz tylko naukę w Konfiguruj → Ogólne. Powrót: usuń lub wyłącz ten wpis i włącz z powrotem
-   SAT. Pliki SAT były tylko czytane, nigdy zmieniane.
+Integracja niczego nie bierze z SAT: konfigurujesz ją ręcznie, a dom poznaje od nowa.
 
-### Awaryjne przywrócenie tego, czego nauczył się SAT
+1. W SAT uruchom raz akcję `sat.export_learning` (Narzędzia deweloperskie → Akcje), na zapas.
+   Zapisuje plik `sat_export_<nazwa>_<data>.json` w folderze konfiguracji, bez adresu bramki.
+2. Wyłącz wpis SAT: OpenTherm Gateway przez port lub sieć przyjmuje jedno połączenie.
+3. Dodaj integrację i w kroku czujników zaznacz **Tylko nauka**. Czyta kocioł i się uczy, ale
+   nic do niego nie wysyła, więc steruje termostat kotła. Porównaj plan (`heat_need_kw`,
+   `heat_block_minutes`) z tym, co robi dom, a potem wyłącz tylko naukę w Konfiguruj → Ogólne.
+4. Powrót: wyłącz ten wpis i włącz z powrotem SAT.
 
-Przed przejściem uruchom w SAT akcję `sat.export_learning` (Narzędzia deweloperskie → Akcje).
-Zapisuje plik `sat_export_<nazwa>_<data>.json` w folderze konfiguracji, bez adresu bramki. Gdyby
-nowa nauka poszła źle, akcja `smart_heat_budget.restore_from_sat_export` przywraca wybrane
-części: budżet ciepła (straty, pojemność, obce ciepło), historię płomienia, liczniki,
-diagnostykę kotła, ryzyko pleśni albo nastawę bloku. Termostat się przeładowuje, a to, czego sam
-się nauczył w tych częściach, zostaje zastąpione.
+### Awaryjne przywrócenie z eksportu SAT
+
+Tylko gdy sam wskażesz plik i wymusisz, akcja `smart_heat_budget.restore_from_sat_export`
+przywraca wybrane części eksportu: budżet ciepła (straty, pojemność, obce ciepło), historię
+płomienia, liczniki, diagnostykę kotła, ryzyko pleśni albo nastawę bloku. Termostat się
+przeładowuje, a to, czego sam się nauczył w tych częściach, zostaje zastąpione.
 
 ```yaml
 action: smart_heat_budget.restore_from_sat_export
 data:
   config_entry_id: <wpis>
   file: sat_export_salon_20261212_2130.json
+  force: true
   parts: [heat_budget]
 ```
 
@@ -87,8 +85,8 @@ kocioł na minimalnej mocy do 40 minut. Reszta jest w Konfiguruj:
 1. Moduły nauki i monitoringu z testami (0.1).
 2. Połączenia z kotłem (0.2).
 3. Termostat i jego encje (0.3).
-4. Ekrany konfiguracji i ustawień, przejęcie z SAT, HACS (0.4).
-5. **Nauka od nowa**, z awaryjnym przywróceniem z eksportu SAT (0.5).
+4. Ekrany konfiguracji i ustawień, HACS (0.4).
+5. **Nauka od nowa**; wymuszone przywrócenie z eksportu SAT na wypadek awarii (0.5).
 
 ## Raport z testów
 

@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
 
 from .const import DOMAIN, SERVICE_MEASURE_LOOPS, SERVICE_RESTORE_FROM_SAT_EXPORT
-from .sat_import import (
+from .sat_restore import (
     RESTORABLE,
     ExportError,
     async_restore_from_export,
@@ -27,11 +27,13 @@ if TYPE_CHECKING:
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_FILE = "file"
 ATTR_PARTS = "parts"
+ATTR_FORCE = "force"
 
 RESTORE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
         vol.Required(ATTR_FILE): cv.string,
+        vol.Required(ATTR_FORCE): cv.boolean,
         vol.Optional(ATTR_PARTS, default=list(RESTORABLE)): vol.All(
             cv.ensure_list, [vol.In(RESTORABLE)]
         ),
@@ -51,6 +53,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def async_restore(call: ServiceCall) -> ServiceResponse:
+        # What was learned here is replaced, so nothing happens without an explicit yes
+        if not call.data[ATTR_FORCE]:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_forced")
         entry = hass.config_entries.async_get_entry(call.data[ATTR_CONFIG_ENTRY_ID])
         if entry is None or entry.domain != DOMAIN:
             raise ServiceValidationError(

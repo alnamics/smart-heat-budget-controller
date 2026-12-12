@@ -2,19 +2,17 @@
 
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.config_entries import SOURCE_USER
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smart_heat_budget.const import (
     CONF_DEVICE,
-    CONF_KEEP_HEATING_BETWEEN_BLOCKS,
     CONF_LEARN_ONLY,
     CONF_MAXIMUM_SETPOINT,
     CONF_MINIMUM_SETPOINT,
     CONF_MODE,
     CONF_ROOMS,
     DOMAIN,
-    MODE_MQTT_OPENTHERM,
     MODE_SERIAL,
     MODE_SWITCH,
 )
@@ -24,81 +22,14 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
     from homeassistant.core import HomeAssistant
 
-SAT_DATA = {
-    CONF_MODE: MODE_MQTT_OPENTHERM,
-    CONF_DEVICE: "otgw-1234",
-    "mqtt_topic": "OTGW",
-    "name": "Salon",
-    "inside_sensor_entity_id": "sensor.inside",
-    "outside_sensor_entity_id": ["sensor.outside"],
-    "secondary_climates": ["climate.bedroom"],
-    "heating_system": "underfloor",
-    "minimum_setpoint": 30,
-}
-SAT_OPTIONS = {
-    "minimum_setpoint": 33,
-    "maximum_setpoint": 45,
-    "floor_area": 87,
-    "keep_heating_in_pwm_off": True,
-    "heating_curve_coefficient": 1.3,
-}
 
+async def test_the_menu_does_not_offer_sat(hass: HomeAssistant) -> None:
+    MockConfigEntry(domain="sat", data={CONF_MODE: MODE_SERIAL}).add_to_hass(hass)
 
-async def test_the_menu_offers_sat_only_when_there_is_one(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+
     assert "sat" not in result["menu_options"]
     assert "serial" in result["menu_options"]
-
-    MockConfigEntry(domain="sat", data=SAT_DATA).add_to_hass(hass)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert "sat" in result["menu_options"]
-
-
-async def test_taking_over_from_sat_copies_the_settings(hass: HomeAssistant) -> None:
-    sat = MockConfigEntry(domain="sat", title="Salon", data=SAT_DATA, options=SAT_OPTIONS)
-    sat.add_to_hass(hass)
-
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "sat"}
-    )
-    assert result["step_id"] == "sat"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"sat_entry": sat.entry_id, CONF_LEARN_ONLY: True}
-    )
-
-    assert result["type"] == "create_entry"
-    assert result["title"] == "Salon"
-    data, options = result["data"], result["options"]
-    assert data[CONF_MODE] == MODE_MQTT_OPENTHERM
-    assert data[CONF_DEVICE] == "otgw-1234"
-    assert data[CONF_ROOMS] == ["climate.bedroom"]
-    assert "heating_system" not in data
-    assert options[CONF_MINIMUM_SETPOINT] == 33
-    assert options["floor_area"] == 87
-    assert options[CONF_KEEP_HEATING_BETWEEN_BLOCKS] is True
-    assert options[CONF_LEARN_ONLY] is True
-    assert "heating_curve_coefficient" not in options
-
-
-async def test_a_connected_sat_keeps_the_serial_gateway(hass: HomeAssistant) -> None:
-    sat = MockConfigEntry(
-        domain="sat",
-        data={**SAT_DATA, CONF_MODE: MODE_SERIAL, CONF_DEVICE: "socket://otgw:25238"},
-        state=ConfigEntryState.LOADED,
-    )
-    sat.add_to_hass(hass)
-
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "sat"}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"sat_entry": sat.entry_id, CONF_LEARN_ONLY: True}
-    )
-
-    assert result["type"] == "form"
-    assert result["errors"] == {"base": "sat_still_connected"}
 
 
 async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> None:
@@ -116,6 +47,7 @@ async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> No
         {
             "inside_sensor_entity_id": "sensor.inside",
             "outside_sensor_entity_id": ["sensor.outside"],
+            CONF_LEARN_ONLY: True,
         },
     )
     assert result["step_id"] == "rooms"
@@ -127,6 +59,8 @@ async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> No
     assert result["data"][CONF_MODE] == MODE_SWITCH
     assert result["data"][CONF_ROOMS] == ["climate.bedroom"]
     assert result["data"]["thermostat"] is None
+    assert result["options"][CONF_LEARN_ONLY] is True
+    assert CONF_LEARN_ONLY not in result["data"]
 
 
 async def reconfigure_to_manual_setpoint(

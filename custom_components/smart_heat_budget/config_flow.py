@@ -115,7 +115,6 @@ from .coordinator_factory import CoordinatorFactory
 from .helpers import convert_time_str_to_seconds
 from .manufacturer import MANUFACTURERS, ManufacturerFactory
 from .overshoot_protection import PLATEAU_WINDOW, CalibrationError, create_overshoot_protection
-from .sat_import import SAT_DOMAIN, SHARED_MODES, sat_settings
 from .validators import valid_serial_device
 
 if TYPE_CHECKING:
@@ -184,50 +183,8 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     @override
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        menu = ["mosquitto", "esphome", "serial", "switch"]
-        if self._sat_entries():
-            menu.insert(0, "sat")
-        return self.async_show_menu(step_id="user", menu_options=menu)
-
-    def _sat_entries(self) -> list[ConfigEntry]:
-        return [
-            entry
-            for entry in self.hass.config_entries.async_entries(SAT_DOMAIN)
-            if entry.data.get(CONF_MODE) in SHARED_MODES
-        ]
-
-    async def async_step_sat(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Take the connection, sensors, rooms and settings over from a SAT entry."""
-        entries = {entry.entry_id: entry for entry in self._sat_entries()}
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            sat = entries[user_input["sat_entry"]]
-            data, options = sat_settings(sat)
-            if data[CONF_MODE] == MODE_SERIAL and sat.state is ConfigEntryState.LOADED:
-                # The gateway takes one connection: SAT has to let go of it first
-                errors["base"] = "sat_still_connected"
-            else:
-                await self.async_set_unique_id(data[CONF_DEVICE], raise_on_progress=False)
-                self._abort_if_unique_id_configured()
-                options[CONF_LEARN_ONLY] = user_input[CONF_LEARN_ONLY]
-                return self.async_create_entry(title=sat.title, data=data, options=options)
-
-        return self.async_show_form(
-            step_id="sat",
-            errors=errors,
-            data_schema=vol.Schema(
-                {
-                    vol.Required("sat_entry"): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                SelectOptionDict(value=entry_id, label=entry.title)
-                                for entry_id, entry in entries.items()
-                            ]
-                        )
-                    ),
-                    vol.Required(CONF_LEARN_ONLY, default=True): bool,
-                }
-            ),
+        return self.async_show_menu(
+            step_id="user", menu_options=["mosquitto", "esphome", "serial", "switch"]
         )
 
     @override
@@ -403,6 +360,7 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
 
         if user_input is not None:
+            self.options[CONF_LEARN_ONLY] = user_input.pop(CONF_LEARN_ONLY, False)
             self.data.update(user_input)
             self.data.setdefault(CONF_HUMIDITY_SENSOR_ENTITY_ID, None)
             if user_input.get(CONF_HUMIDITY_SENSOR_ENTITY_ID) is None:
@@ -424,6 +382,9 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                         vol.Optional(CONF_HUMIDITY_SENSOR_ENTITY_ID): _entity(
                             sensor.DOMAIN, device_class=[sensor.SensorDeviceClass.HUMIDITY]
                         ),
+                        vol.Required(
+                            CONF_LEARN_ONLY, default=bool(self.options.get(CONF_LEARN_ONLY))
+                        ): bool,
                     }
                 ),
                 self.data,

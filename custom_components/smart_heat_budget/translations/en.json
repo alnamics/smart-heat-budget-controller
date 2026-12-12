@@ -10,8 +10,7 @@
       "maximum_setpoint_below_minimum_setpoint": "The block setpoint can't be above the maximum flow temperature.",
       "invalid_device": "This is not a valid device: use socket://host:port or /dev/….",
       "connection": "Unable to connect to the gateway.",
-      "unable_to_calibrate": "The calibration stopped ({reason}). Enter the block setpoint by hand.",
-      "sat_still_connected": "SAT is still connected to the gateway, which takes one connection. Disable the SAT entry first, then try again."
+      "unable_to_calibrate": "The calibration stopped ({reason}). Enter the block setpoint by hand."
     },
     "progress": {
       "calibration": "Finding the flow temperature the boiler holds at its minimum power…\n\nThis takes up to about 40 minutes."
@@ -21,22 +20,10 @@
         "title": "Smart Heat Budget Controller",
         "description": "How is the boiler connected?",
         "menu_options": {
-          "sat": "Take over from SAT",
           "mosquitto": "MQTT (OpenTherm Gateway, EMS-ESP)",
           "esphome": "ESPHome OpenTherm",
           "serial": "OpenTherm Gateway (serial or network)",
           "switch": "On/off switch"
-        }
-      },
-      "sat": {
-        "title": "Take over from SAT",
-        "description": "Copies the connection, the sensors, the room thermostats, the block setpoint and the settings that have a counterpart here. What SAT learned is not copied: the heat budget learns the house from scratch. If you need it back, export it in SAT with the sat.export_learning action and restore it with smart_heat_budget.restore_from_sat_export.\n\nFor an OpenTherm Gateway over serial or network disable the SAT entry first: the gateway takes one connection.",
-        "data": {
-          "sat_entry": "SAT entry",
-          "learn_only": "Learn only for now"
-        },
-        "data_description": {
-          "learn_only": "Recommended for the first days: this integration learns and watches, the boiler's own thermostat keeps control. Turn it off in the settings once the plan looks right."
         }
       },
       "mosquitto": {
@@ -94,11 +81,13 @@
         "data": {
           "inside_sensor_entity_id": "Inside temperature",
           "outside_sensor_entity_id": "Outside temperature",
-          "humidity_sensor_entity_id": "Inside humidity"
+          "humidity_sensor_entity_id": "Inside humidity",
+          "learn_only": "Learn only"
         },
         "data_description": {
           "outside_sensor_entity_id": "Sensors or weather entities; the first that reports is used.",
-          "humidity_sensor_entity_id": "For the mould risk and the airing advice."
+          "humidity_sensor_entity_id": "For the mould risk and the airing advice.",
+          "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control. Recommended for the first days; turn it off under Configure → General."
         }
       },
       "rooms": {
@@ -163,7 +152,7 @@
           "sensor_max_value_age": "Maximum age of a temperature reading"
         },
         "data_description": {
-          "learn_only": "Reads the boiler and learns, but sends it nothing: the current thermostat keeps control. Use it for the first days after switching from SAT.",
+          "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control.",
           "maximum_setpoint": "Used when the house needs more than the minimum power and the boiler modulates. For a screed floor at most 45–50 °C.",
           "minimum_setpoint": "The flow temperature the boiler holds at its minimum power, found by the calibration. Blocks burn at it.",
           "frost_protection_temperature": "While switched off, a room this cold is heated with 30 °C water until it is 1 °C warmer; then the boiler is handed back. 0 turns it off.",
@@ -405,6 +394,10 @@
         "file": {
           "name": "File",
           "description": "Name of the export in the configuration folder."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Must be on: the chosen parts of what was learned here are replaced."
         },
         "parts": {
           "name": "Parts",
@@ -865,6 +858,9 @@
     },
     "export_outside_config": {
       "message": "Give only the name of a file in the configuration folder."
+    },
+    "not_forced": {
+      "message": "Set force to replace what was learned with the export."
     }
   },
   "issues": {
