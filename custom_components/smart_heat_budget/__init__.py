@@ -40,7 +40,6 @@ from .mould import mould_store
 from .mqtt import mqtt_store
 from .mqtt.ems import EmsMqttCoordinator
 from .mqtt.opentherm import OpenThermMqttCoordinator
-from .sat_import import async_import_sat_state
 from .serial import id_scan_store
 from .services import async_setup_services
 
@@ -78,8 +77,6 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeatBudgetConfigEntry) -> bool:
     """Set up the boiler connection, the thermostat and its entities."""
-    await async_import_sat_state(hass, entry)
-
     coordinator = CoordinatorFactory().resolve(
         hass=hass,
         data=entry.data,

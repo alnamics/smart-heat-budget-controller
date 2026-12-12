@@ -37,14 +37,30 @@ Controller** under Settings → Devices & services.
    takes one connection. Over MQTT both can run side by side.
 2. Add the integration and pick **Take over from SAT**. It copies the connection, the sensors,
    the room thermostats, the block setpoint and the settings that have a counterpart here
-   (the heating curve, PID and PWM settings have none). On the first start it also copies what
-   SAT learned: the heat budget, the flame history, the totals, the boiler diagnostics and the
-   mould risk.
+   (the heating curve, PID and PWM settings have none). What SAT learned is not copied: the
+   heat budget learns the house from scratch.
 3. Leave **Learn only** on for the first days. The integration reads the boiler and learns, but
    sends it nothing, so the boiler's own thermostat keeps control. Compare the plan
    (`heat_need_kw`, `heat_block_minutes`) with what the house does.
 4. Turn learn-only off under Settings → General. To go back, delete or disable this entry and
    enable SAT again: SAT's files were only read, never changed.
+
+### Restoring what SAT learned, in an emergency
+
+Before switching, run the `sat.export_learning` action in SAT (Developer tools → Actions). It
+writes `sat_export_<name>_<date>.json` to the configuration folder, without the gateway address.
+If the new learning goes wrong, `smart_heat_budget.restore_from_sat_export` puts chosen parts
+back: the heat budget (heat loss, capacity, free heat), the flame history, the totals, the boiler
+diagnostics, the mould risk or the block setpoint. The thermostat reloads, and what it learned
+itself in those parts is replaced.
+
+```yaml
+action: smart_heat_budget.restore_from_sat_export
+data:
+  config_entry_id: <the entry>
+  file: sat_export_salon_20261212_2130.json
+  parts: [heat_budget]
+```
 
 ## Settings
 
@@ -70,8 +86,9 @@ running the boiler at minimum power for up to 40 minutes. Everything else is und
 
 1. Learning and monitoring modules with their tests (0.1).
 2. Boiler connections (0.2).
-3. The thermostat and its entities, taking over SAT's learned state (0.3).
-4. **Setup and settings screens**, taking over from SAT, HACS (0.4).
+3. The thermostat and its entities (0.3).
+4. Setup and settings screens, taking over from SAT, HACS (0.4).
+5. **Learning from scratch**, with an emergency restore from SAT's export (0.5).
 
 ## Field report
 

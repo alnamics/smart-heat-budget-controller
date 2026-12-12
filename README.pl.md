@@ -38,13 +38,29 @@ Controller** w Ustawienia → Urządzenia i usługi.
    połączenie. Przez MQTT obie integracje mogą działać obok siebie.
 2. Dodaj integrację i wybierz **Przejmij z SAT**. Kopiuje połączenie, czujniki, termostaty
    pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik (krzywa grzewcza, PID i PWM
-   go nie mają). Przy pierwszym starcie kopiuje też to, czego SAT się nauczył: budżet ciepła,
-   historię płomienia, liczniki, diagnostykę kotła i ryzyko pleśni.
+   go nie mają). Tego, czego SAT się nauczył, nie kopiuje: budżet ciepła uczy się domu od nowa.
 3. Na pierwsze dni zostaw **Tylko nauka**. Integracja czyta kocioł i się uczy, ale nic do niego
    nie wysyła, więc steruje termostat kotła. Porównaj plan (`heat_need_kw`, `heat_block_minutes`)
    z tym, co robi dom.
 4. Wyłącz tylko naukę w Konfiguruj → Ogólne. Powrót: usuń lub wyłącz ten wpis i włącz z powrotem
    SAT. Pliki SAT były tylko czytane, nigdy zmieniane.
+
+### Awaryjne przywrócenie tego, czego nauczył się SAT
+
+Przed przejściem uruchom w SAT akcję `sat.export_learning` (Narzędzia deweloperskie → Akcje).
+Zapisuje plik `sat_export_<nazwa>_<data>.json` w folderze konfiguracji, bez adresu bramki. Gdyby
+nowa nauka poszła źle, akcja `smart_heat_budget.restore_from_sat_export` przywraca wybrane
+części: budżet ciepła (straty, pojemność, obce ciepło), historię płomienia, liczniki,
+diagnostykę kotła, ryzyko pleśni albo nastawę bloku. Termostat się przeładowuje, a to, czego sam
+się nauczył w tych częściach, zostaje zastąpione.
+
+```yaml
+action: smart_heat_budget.restore_from_sat_export
+data:
+  config_entry_id: <wpis>
+  file: sat_export_salon_20261212_2130.json
+  parts: [heat_budget]
+```
 
 ## Ustawienia
 
@@ -70,8 +86,9 @@ kocioł na minimalnej mocy do 40 minut. Reszta jest w Konfiguruj:
 
 1. Moduły nauki i monitoringu z testami (0.1).
 2. Połączenia z kotłem (0.2).
-3. Termostat i jego encje, przejęcie stanu nauczonego przez SAT (0.3).
-4. **Ekrany konfiguracji i ustawień**, przejęcie z SAT, HACS (0.4).
+3. Termostat i jego encje (0.3).
+4. Ekrany konfiguracji i ustawień, przejęcie z SAT, HACS (0.4).
+5. **Nauka od nowa**, z awaryjnym przywróceniem z eksportu SAT (0.5).
 
 ## Raport z testów
 

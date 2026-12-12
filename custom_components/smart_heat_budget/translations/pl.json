@@ -30,7 +30,7 @@
       },
       "sat": {
         "title": "Przejmij z SAT",
-        "description": "Kopiuje połączenie, czujniki, termostaty pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik. Przy pierwszym starcie kopiuje też to, czego SAT się nauczył: budżet ciepła, historię płomienia, liczniki, diagnostykę i ryzyko pleśni. Pliki SAT zostają bez zmian, więc można wrócić.\n\nDla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno połączenie.",
+        "description": "Kopiuje połączenie, czujniki, termostaty pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik. Tego, czego SAT się nauczył, nie kopiuje: budżet ciepła uczy się domu od nowa. Gdyby było potrzebne, wyeksportuj to w SAT akcją sat.export_learning i przywróć akcją smart_heat_budget.restore_from_sat_export.\n\nDla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno połączenie.",
         "data": {
           "sat_entry": "Wpis SAT",
           "learn_only": "Na razie tylko nauka"
@@ -377,12 +377,40 @@
         "5": "Sobota",
         "6": "Niedziela"
       }
+    },
+    "restore_parts": {
+      "options": {
+        "heat_budget": "Budżet ciepła (straty, pojemność, obce ciepło)",
+        "flame": "Historia płomienia",
+        "boiler_stats": "Liczniki",
+        "boiler_diagnostics": "Diagnostyka kotła",
+        "mould": "Ryzyko pleśni",
+        "block_setpoint": "Nastawa bloku"
+      }
     }
   },
   "services": {
     "measure_loops": {
       "name": "Zmierz pętle",
       "description": "Mierzy przepływ wody w każdej pętli: wyłącza termostaty pokojowe i otwiera je po kolei, gdy palnik pracuje na minimalnej mocy. Około 15 minut na pomieszczenie; potem termostaty wracają do poprzednich ustawień, a wynik przychodzi jako powiadomienie."
+    },
+    "restore_from_sat_export": {
+      "name": "Przywróć z eksportu SAT",
+      "description": "Tylko awaryjnie: przywraca wybrane części tego, czego nauczył się SAT, z pliku zapisanego jego akcją export_learning. Termostat jest przeładowywany; to, czego sam się nauczył w tych częściach, zostaje zastąpione.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Termostat",
+          "description": "Wpis, do którego przywrócić."
+        },
+        "file": {
+          "name": "Plik",
+          "description": "Nazwa pliku eksportu w folderze konfiguracji."
+        },
+        "parts": {
+          "name": "Części",
+          "description": "Co przywrócić; bez wyboru wszystko."
+        }
+      }
     }
   },
   "entity": {
@@ -825,6 +853,18 @@
     },
     "loop_measurement_unavailable": {
       "message": "Pomiar pętli wymaga termostatów pokojowych, kotła przyjmującego nastawę i termostatu w trybie grzania."
+    },
+    "entry_not_found": {
+      "message": "Nie ma wpisu Smart Heat Budget Controller o tym identyfikatorze."
+    },
+    "export_not_found": {
+      "message": "Pliku {file} nie ma w folderze konfiguracji."
+    },
+    "export_invalid": {
+      "message": "{file} nie jest eksportem nauki SAT."
+    },
+    "export_outside_config": {
+      "message": "Podaj tylko nazwę pliku w folderze konfiguracji."
     }
   },
   "issues": {

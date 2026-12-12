@@ -30,7 +30,7 @@
       },
       "sat": {
         "title": "Take over from SAT",
-        "description": "Copies the connection, the sensors, the room thermostats, the block setpoint and the settings that have a counterpart here. On the first start the heat budget, flame history, totals, diagnostics and mould risk SAT learned are copied too. SAT's own files stay as they are, so you can switch back.\n\nFor an OpenTherm Gateway over serial or network disable the SAT entry first: the gateway takes one connection.",
+        "description": "Copies the connection, the sensors, the room thermostats, the block setpoint and the settings that have a counterpart here. What SAT learned is not copied: the heat budget learns the house from scratch. If you need it back, export it in SAT with the sat.export_learning action and restore it with smart_heat_budget.restore_from_sat_export.\n\nFor an OpenTherm Gateway over serial or network disable the SAT entry first: the gateway takes one connection.",
         "data": {
           "sat_entry": "SAT entry",
           "learn_only": "Learn only for now"
@@ -377,12 +377,40 @@
         "5": "Saturday",
         "6": "Sunday"
       }
+    },
+    "restore_parts": {
+      "options": {
+        "heat_budget": "Heat budget (heat loss, capacity, free heat)",
+        "flame": "Flame history",
+        "boiler_stats": "Totals",
+        "boiler_diagnostics": "Boiler diagnostics",
+        "mould": "Mould risk",
+        "block_setpoint": "Block setpoint"
+      }
     }
   },
   "services": {
     "measure_loops": {
       "name": "Measure loops",
       "description": "Measures the water flow of each heating loop by turning the room thermostats off and opening them one at a time while the burner runs at minimum power. Takes about 15 minutes per room; the thermostats are put back afterwards and the result comes as a notification."
+    },
+    "restore_from_sat_export": {
+      "name": "Restore from a SAT export",
+      "description": "Emergency only: puts chosen parts of what SAT learned back, from the file its export_learning action wrote. The thermostat is reloaded; what it learned itself in those parts is replaced.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Thermostat",
+          "description": "The entry to restore into."
+        },
+        "file": {
+          "name": "File",
+          "description": "Name of the export in the configuration folder."
+        },
+        "parts": {
+          "name": "Parts",
+          "description": "What to restore; all when left out."
+        }
+      }
     }
   },
   "entity": {
@@ -825,6 +853,18 @@
     },
     "loop_measurement_unavailable": {
       "message": "Loop measurement needs room thermostats, a boiler that takes a setpoint, and the thermostat in heat mode."
+    },
+    "entry_not_found": {
+      "message": "No Smart Heat Budget Controller entry with this ID."
+    },
+    "export_not_found": {
+      "message": "{file} is not in the configuration folder."
+    },
+    "export_invalid": {
+      "message": "{file} is not an export of SAT's learning."
+    },
+    "export_outside_config": {
+      "message": "Give only the name of a file in the configuration folder."
     }
   },
   "issues": {
