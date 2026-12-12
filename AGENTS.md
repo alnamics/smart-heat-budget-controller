@@ -39,8 +39,9 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
   minimum setpoint calibration, run at the maximum setpoint), `manufacturer.py` and
   `manufacturers/`, `entity_ids.py` (English entity IDs).
 
-Tests that need the whole integration set up (the MQTT gateway commands, the boiler temperature
-tracker through the climate, entity naming) come back with the thermostat.
+Tests that need the whole integration set up or its translations (the MQTT gateway commands,
+the boiler temperature tracker through the climate, English entity IDs, the flame restore) come
+back with the thermostat.
 
 Modules other than the entities do not depend on Home Assistant beyond storage and states, and
 have unit tests next to them in `tests/`.

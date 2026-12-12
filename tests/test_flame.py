@@ -277,7 +277,7 @@ def test_full_duty_burns_the_boiler_ends_early_are_block_short(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     flame = Flame()
-    full = BlockState(enabled=True, status=BlockStatus.ON, duty_cycle=(1800, 0))
+    full = BlockState(status=BlockStatus.ON, on_seconds=1800)
     run_block_cycle(flame, freezer, 1800, block_on=full, cut=True)
     for _ in range(2):
         run_block_cycle(flame, freezer, 30, block_on=full, cut=True)
