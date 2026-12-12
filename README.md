@@ -7,90 +7,55 @@
 > plan in the thermostat's attributes looks right.
 
 A Home Assistant integration for **underfloor heating with a gas boiler whose lowest power is
-above what the house needs**. Instead of a heating curve and a PID it keeps a heat budget:
+above what the house needs**. Instead of a heating curve and a PID it keeps a heat budget: it
+learns how much heat the house loses and burns that heat in long blocks at the boiler's minimum
+power, so the boiler starts about once an hour instead of short-cycling.
 
-- it learns how much heat the house loses per kelvin (H) and stores (C), with the free heat of
-  people and appliances taken from the house's electricity or its floor area;
-- each period it works out the heat the house needs from the forecast and a slow correction on
-  the room temperature;
-- it burns that heat in one long block at the boiler's minimum power, so the boiler starts
-  about once an hour instead of short-cycling;
-- it protects the ignitions: it waits for enough water to flow through the room loops and for
-  the water to cool after a hot water reheat, and learns how far the water rises at a start;
-- it watches the boiler: flame losses, hidden cylinder reheats, the water pressure (with the
-  pump's head taken out), a dirty heat exchanger, the floor temperature, the gas use against
-  the weather, the room loops' balance and the mould risk at cold walls.
+It is made for a combi or system boiler of 20–35 kW in a flat or a well insulated house that
+needs 1–3 kW, with screed underfloor heating and a 45 °C flow limit, and was developed on a De
+Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
 
-The boilers it is made for: a combi or system boiler of 20–35 kW in a flat or a well insulated
-house that needs 1–3 kW, with screed underfloor heating and a 45 °C flow limit. It was
-developed on a De Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
+## Features
+
+- **Heat budget**: learns the heat loss (H), heat capacity (C), solar gain and the effect of
+  wind; free heat from the house's electricity (with loads outside such as a car charger left
+  out) or the floor area; plans with the weather forecast; corrects on the room temperature.
+- **Blocks at minimum power**, one per period, at the calibrated block setpoint; **modulation**
+  at the maximum flow temperature, capped to the need, on the coldest days.
+- **Starting values** from an earlier controller, or learning from scratch; a **learn-only**
+  mode that reads the boiler and sends nothing.
+- **Comfort schedule** with setback and a learned recovery; **presets**; following a
+  **thermostat**'s target.
+- **Protections**: room loops and valve opening time, a **flow guard** that learns which open
+  loops let an ignition burn, a **relight hold** after hot water, **heating kept on between
+  blocks** for boilers that swing their diverter valve, frost protection, warm weather shutdown,
+  windows (sensors or detection from the temperature), presence and return distance, handing the
+  boiler back when inputs are missing.
+- **Hot water**: comfort and eco temperatures on a schedule, a weekly legionella boost.
+- **Monitoring and repairs**: water pressure and its trend, boiler faults, flame losses, a dirty
+  heat exchanger, a screed overheat, too little water flow, a cylinder cooled by heating, gas use
+  against the weather, the service date, mould risk; airing advice, loop balance and a loop
+  measurement; gas, heat, efficiency and daily summaries; a service report.
+- **Connections**: OpenTherm Gateway (serial, network or MQTT), EMS-ESP, ESPHome OpenTherm, an
+  on/off switch.
+- English and Polish.
+
+## Documentation
+
+- [How it works](docs/en/how-it-works.md)
+- [Installation and setup](docs/en/setup.md), including switching from SAT
+- [Settings](docs/en/settings.md)
+- [Protections](docs/en/protections.md)
+- [Entities](docs/en/entities.md)
+- [Monitoring and repairs](docs/en/monitoring.md)
+- [Actions](docs/en/actions.md)
+- [Troubleshooting](docs/en/troubleshooting.md)
 
 ## Installation
 
 In HACS add `https://github.com/alnamics/smart-heat-budget-controller` as a custom repository of
 the Integration type, install it and restart Home Assistant. Then add **Smart Heat Budget
-Controller** under Settings → Devices & services.
-
-## Switching from SAT
-
-The controller takes nothing from SAT: set it up by hand, and it learns the house from scratch.
-
-1. In SAT run the `sat.export_learning` action (Developer tools → Actions) once, as a spare.
-   It writes `sat_export_<name>_<date>.json` to the configuration folder, without the gateway
-   address.
-2. Disable the SAT entry: an OpenTherm Gateway over serial or network takes one connection.
-3. Add the integration. On the **House** step give the floor area and, if you know it, the
-   starting heat loss (SAT shows it as `heat_loss_w_per_k`): the budget controls with it at once
-   and learns on from there. Tick **Learn only** if the boiler's thermostat should keep control
-   for the first days: the integration then reads the boiler but sends it nothing. Compare the
-   plan (`heat_need_kw`, `heat_block_minutes`) with what the house does, then turn learn-only
-   off under Configure → General.
-4. To go back, disable this entry and enable SAT again.
-
-### Restoring from SAT's export, in an emergency
-
-Only when you name the file and force it, `smart_heat_budget.restore_from_sat_export` puts
-chosen parts of the export back: the heat budget (heat loss, capacity, free heat), the flame
-history, the totals, the boiler diagnostics, the mould risk or the block setpoint. The
-thermostat reloads, and what it learned itself in those parts is replaced.
-
-```yaml
-action: smart_heat_budget.restore_from_sat_export
-data:
-  config_entry_id: <the entry>
-  file: sat_export_salon_20261212_2130.json
-  force: true
-  parts: [heat_budget]
-```
-
-## Settings
-
-The setup asks for the boiler connection, the inside and outside temperature, the room
-thermostats that open the floor loops and the block setpoint, which the calibration finds by
-running the boiler at minimum power for up to 40 minutes. Everything else is under Configure:
-
-- **General**: learn only, the maximum flow temperature (used when the boiler modulates on the
-  coldest days), the block setpoint, frost protection, sensor age; advanced: the target step,
-  the calibration timeouts and the maximum modulation.
-- **Presets**: the room temperatures of the presets.
-- **Heat budget**: the floor area, the starting heat loss and capacity, the house's electricity
-  for the free heat, loads outside
-  the house (a car charger), the weather forecast and its horizon, a comfort schedule with a
-  setback, warm weather shutdown; advanced: a fixed heat loss and capacity, the period and the
-  shortest block.
-- **Rooms and windows**: the valve opening time, window sensors or detection from the
-  temperature, and how long a block waits for another loop.
-- **Boiler**: keeping heating enabled between blocks, the relight margin after hot water, the
-  boiler's anti-cycling time, the screed limit, gas use and price, the service date.
-- **Hot water** and **Presence**: the cylinder schedule and legionella boost; away and return.
-
-## Plan
-
-1. Learning and monitoring modules with their tests (0.1).
-2. Boiler connections (0.2).
-3. The thermostat and its entities (0.3).
-4. Setup and settings screens, HACS (0.4).
-5. **Learning from scratch**; a forced restore from SAT's export for an emergency (0.5).
+Controller** under Settings → Devices & services. See [Installation and setup](docs/en/setup.md).
 
 ## Field report
 

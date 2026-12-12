@@ -1,4 +1,4 @@
-"""Tests for the overshoot protection calibration button."""
+"""Tests for the block setpoint calibration button."""
 
 import asyncio
 from datetime import timedelta
@@ -15,7 +15,7 @@ from custom_components.smart_heat_budget.const import DOMAIN
 from custom_components.smart_heat_budget.coordinator import DeviceState
 from tests.const import DEFAULT_USER_DATA
 
-BUTTON = "button.mock_title_calibrate_overshoot_protection"
+BUTTON = "button.mock_title_calibrate_block_setpoint"
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory

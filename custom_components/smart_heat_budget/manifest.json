@@ -14,7 +14,7 @@
       "hostname": "otgw"
     }
   ],
-  "documentation": "https://github.com/alnamics/smart-heat-budget-controller",
+  "documentation": "https://github.com/alnamics/smart-heat-budget-controller/blob/main/docs/en/README.md",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/alnamics/smart-heat-budget-controller/issues",
@@ -28,5 +28,5 @@
   "requirements": [
     "pyotgw>=2.2.3"
   ],
-  "version": "0.5.0"
+  "version": "0.6.0"
 }

@@ -65,3 +65,9 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
 
 Modules other than the entities do not depend on Home Assistant beyond storage and states, and
 have unit tests next to them in `tests/`.
+
+## Documentation
+
+User documentation is in `docs/en` and `docs/pl` (the README files link to it). Keep both in step
+with any change to settings, entities, attributes, repair issues, actions or behaviour; the
+settings tables give the defaults from `OPTIONS_DEFAULTS`.

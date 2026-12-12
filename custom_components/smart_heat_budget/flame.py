@@ -362,7 +362,7 @@ class Flame:
         else:
             _LOGGER.warning(
                 "The boiler stopped a block burn after %.0fs with the flow at %.1f°C "
-                "against a %.1f°C setpoint; raise the overshoot protection value",
+                "against a %.1f°C setpoint; raise the block setpoint",
                 duration,
                 peak,
                 setpoint,

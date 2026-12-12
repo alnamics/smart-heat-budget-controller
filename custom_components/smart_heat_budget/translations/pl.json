@@ -841,8 +841,8 @@
       "scan_opentherm_ids": {
         "name": "Skanuj identyfikatory OpenTherm"
       },
-      "calibrate_overshoot_protection": {
-        "name": "Kalibruj ochronę przed przegrzaniem"
+      "calibrate_block_setpoint": {
+        "name": "Kalibruj nastawę bloku"
       },
       "service_report": {
         "name": "Raport dla serwisu"

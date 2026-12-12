@@ -117,7 +117,7 @@ class ScanOpenThermIdsButton(BoilerEntity, ButtonEntity):
 
 
 class CalibrateButton(ClimateBoundEntity, ButtonEntity):
-    _attr_translation_key = "calibrate_overshoot_protection"
+    _attr_translation_key = "calibrate_block_setpoint"
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
@@ -128,7 +128,7 @@ class CalibrateButton(ClimateBoundEntity, ButtonEntity):
     ) -> None:
         super().__init__(coordinator, config_entry, climate)
 
-        self._attr_unique_id = f"{config_entry.entry_id}-calibrate-overshoot-protection"
+        self._attr_unique_id = f"{config_entry.entry_id}-calibrate-block-setpoint"
 
     @override
     @property
@@ -156,7 +156,7 @@ class CalibrateButton(ClimateBoundEntity, ButtonEntity):
                 ).calculate()
         except CalibrationError as error:
             message = (
-                f"Calibrating the overshoot protection value failed ({error.reason}). "
+                f"Calibrating the block setpoint failed ({error.reason}). "
                 "The current value stays in use."
             )
             if error.value is not None:
@@ -165,15 +165,12 @@ class CalibrateButton(ClimateBoundEntity, ButtonEntity):
                     "a starting point for setting it by hand."
                 )
         except Exception as error:
-            _LOGGER.exception("Overshoot protection calibration failed")
+            _LOGGER.exception("The block setpoint calibration failed")
             message = (
-                f"Calibrating the overshoot protection value failed ({error}). "
-                "The current value stays in use."
+                f"Calibrating the block setpoint failed ({error}). The current value stays in use."
             )
         else:
-            message = (
-                f"Overshoot protection value calibrated at {result.value} °C ({result.method})."
-            )
+            message = f"Block setpoint calibrated at {result.value} °C ({result.method})."
             self.hass.config_entries.async_update_entry(
                 entry,
                 options={**entry.options, CONF_MINIMUM_SETPOINT: result.value},

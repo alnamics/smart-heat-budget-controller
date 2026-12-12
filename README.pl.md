@@ -8,88 +8,56 @@
 
 Integracja Home Assistanta dla **ogrzewania podłogowego z kotłem gazowym, którego najmniejsza
 moc jest większa od tego, czego potrzebuje dom**. Zamiast krzywej grzewczej i PID prowadzi
-budżet ciepła:
+budżet ciepła: uczy się, ile ciepła dom traci, i oddaje je długimi blokami na minimalnej mocy
+kotła, więc kocioł startuje mniej więcej raz na godzinę zamiast taktować.
 
-- uczy się, ile ciepła dom traci na kelwin (H) i ile magazynuje (C), a obce ciepło od ludzi
-  i urządzeń bierze z licznika prądu albo z powierzchni;
-- co okres liczy, ile ciepła dom potrzebuje, z prognozy i powolnej korekty temperatury
-  w pokoju;
-- spala to ciepło jednym długim blokiem na minimalnej mocy kotła, więc kocioł startuje mniej
-  więcej raz na godzinę zamiast taktować;
-- chroni zapłony: czeka, aż przez pętle popłynie dość wody, a po dogrzaniu zasobnika, aż woda
-  ostygnie; uczy się, o ile woda skacze przy zapłonie;
-- pilnuje kotła: zaniki płomienia, ukryte dogrzania zasobnika, ciśnienie (bez wpływu pompy),
-  brudny wymiennik, temperatura podłogi, zużycie gazu względem pogody, wyregulowanie pętli
-  i ryzyko pleśni przy zimnych ścianach.
+Powstała dla kotła dwufunkcyjnego lub jednofunkcyjnego 20–35 kW w mieszkaniu lub dobrze
+ocieplonym domu potrzebującym 1–3 kW, z podłogówką w wylewce i limitem zasilania 45 °C,
+na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gateway.
 
-Dla jakich kotłów: dwufunkcyjny albo jednofunkcyjny 20–35 kW w mieszkaniu albo dobrze
-ocieplonym domu, który potrzebuje 1–3 kW, z podłogówką w wylewce i limitem zasilania 45 °C.
-Powstał na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gateway.
+## Funkcje
+
+- **Budżet ciepła**: uczy się strat ciepła (H), pojemności cieplnej (C), zysków od słońca
+  i wpływu wiatru; obce ciepło z prądu domu (bez odbiorników poza domem, np. ładowarki auta) albo
+  z powierzchni; planuje z prognozą pogody; koryguje po temperaturze w pokoju.
+- **Bloki na minimalnej mocy**, jeden na okres, na skalibrowanej nastawie bloku; **modulacja**
+  przy maksymalnej temperaturze zasilania, ograniczona do potrzeby, w największe mrozy.
+- **Wartości początkowe** z poprzedniego sterownika albo nauka od zera; tryb **tylko nauki**,
+  który czyta kocioł i nic nie wysyła.
+- **Harmonogram komfortu** z obniżeniem i nauczonym dogrzewaniem; **presety**; naśladowanie
+  celu **termostatu**.
+- **Zabezpieczenia**: pętle pokojowe i czas otwarcia siłowników, **strażnik przepływu**, który
+  uczy się, przy których otwartych pętlach zapłon się utrzyma, **wstrzymanie zapłonu** po ciepłej
+  wodzie, **ogrzewanie włączone między blokami** dla kotłów przełączających zawór, ochrona przed
+  zamarzaniem, wyłączenie w ciepłe dni, okna (czujniki albo wykrywanie po temperaturze),
+  obecność i odległość powrotu, oddanie kotła termostatowi przy braku danych.
+- **Ciepła woda**: temperatury komfort i eko według harmonogramu, cotygodniowy przegrzew na
+  legionellę.
+- **Monitoring i naprawy**: ciśnienie wody i jego trend, usterki kotła, zgaśnięcia płomienia,
+  brudny wymiennik, przegrzanie wylewki, za mały przepływ, wychładzanie zasobnika przez
+  ogrzewanie, zużycie gazu względem pogody, termin przeglądu, ryzyko pleśni; porady
+  o wietrzeniu, regulacja pętli i pomiar pętli; gaz, ciepło, sprawność i bilanse dzienne; raport
+  dla serwisu.
+- **Połączenia**: OpenTherm Gateway (port szeregowy, sieć albo MQTT), EMS-ESP, ESPHome
+  OpenTherm, przełącznik wł./wył.
+- Po polsku i angielsku.
+
+## Dokumentacja
+
+- [Jak to działa](docs/pl/jak-to-dziala.md)
+- [Instalacja i konfiguracja](docs/pl/instalacja.md), w tym przejście z SAT
+- [Ustawienia](docs/pl/ustawienia.md)
+- [Zabezpieczenia](docs/pl/zabezpieczenia.md)
+- [Encje](docs/pl/encje.md)
+- [Monitoring i naprawy](docs/pl/monitoring.md)
+- [Akcje](docs/pl/akcje.md)
+- [Rozwiązywanie problemów](docs/pl/problemy.md)
 
 ## Instalacja
 
 W HACS dodaj `https://github.com/alnamics/smart-heat-budget-controller` jako własne repozytorium
 typu Integracja, zainstaluj i uruchom ponownie Home Assistanta. Potem dodaj **Smart Heat Budget
-Controller** w Ustawienia → Urządzenia i usługi.
-
-## Przejście z SAT
-
-Integracja niczego nie bierze z SAT: konfigurujesz ją ręcznie, a dom poznaje od nowa.
-
-1. W SAT uruchom raz akcję `sat.export_learning` (Narzędzia deweloperskie → Akcje), na zapas.
-   Zapisuje plik `sat_export_<nazwa>_<data>.json` w folderze konfiguracji, bez adresu bramki.
-2. Wyłącz wpis SAT: OpenTherm Gateway przez port lub sieć przyjmuje jedno połączenie.
-3. Dodaj integrację. W kroku **Dom** podaj powierzchnię i, jeśli je znasz, początkowe straty
-   ciepła (SAT pokazuje je jako `heat_loss_w_per_k`): budżet od razu z nimi steruje i uczy się
-   dalej od nich. Zaznacz **Tylko nauka**, jeśli przez pierwsze dni ma sterować termostat
-   kotła: integracja wtedy czyta kocioł, ale nic do niego nie wysyła. Porównaj plan
-   (`heat_need_kw`, `heat_block_minutes`) z tym, co robi dom, a potem wyłącz tylko naukę
-   w Konfiguruj → Ogólne.
-4. Powrót: wyłącz ten wpis i włącz z powrotem SAT.
-
-### Awaryjne przywrócenie z eksportu SAT
-
-Tylko gdy sam wskażesz plik i wymusisz, akcja `smart_heat_budget.restore_from_sat_export`
-przywraca wybrane części eksportu: budżet ciepła (straty, pojemność, obce ciepło), historię
-płomienia, liczniki, diagnostykę kotła, ryzyko pleśni albo nastawę bloku. Termostat się
-przeładowuje, a to, czego sam się nauczył w tych częściach, zostaje zastąpione.
-
-```yaml
-action: smart_heat_budget.restore_from_sat_export
-data:
-  config_entry_id: <wpis>
-  file: sat_export_salon_20261212_2130.json
-  force: true
-  parts: [heat_budget]
-```
-
-## Ustawienia
-
-Konfiguracja pyta o połączenie z kotłem, temperaturę w środku i na zewnątrz, termostaty
-pokojowe otwierające pętle podłogówki i nastawę bloku, którą kalibracja znajduje, prowadząc
-kocioł na minimalnej mocy do 40 minut. Reszta jest w Konfiguruj:
-
-- **Ogólne**: tylko nauka, maksymalna temperatura zasilania (gdy kocioł moduluje w największe
-  mrozy), nastawa bloku, ochrona przed zamarzaniem, wiek odczytów; zaawansowane: krok
-  temperatury, limity czasu kalibracji, maksymalna modulacja.
-- **Presety**: temperatury pokojowe presetów.
-- **Budżet ciepła**: powierzchnia, początkowe straty i pojemność, prąd domu jako obce ciepło, odbiorniki poza domem
-  (ładowarka auta), prognoza pogody i jej horyzont, harmonogram komfortu z obniżeniem,
-  wyłączenie w ciepłe dni; zaawansowane: stałe straty i pojemność, okres, najkrótszy blok.
-- **Pokoje i okna**: czas otwarcia siłowników, czujniki okien albo wykrywanie po temperaturze,
-  czekanie bloku na kolejną pętlę.
-- **Kocioł**: ogrzewanie włączone między blokami, margines zapłonu po ciepłej wodzie, blokada
-  zapłonu kotła, limit wylewki, zużycie i cena gazu, data przeglądu.
-- **Ciepła woda** i **Obecność**: harmonogram zasobnika i przegrzew na legionellę; wyjście
-  i powrót.
-
-## Plan
-
-1. Moduły nauki i monitoringu z testami (0.1).
-2. Połączenia z kotłem (0.2).
-3. Termostat i jego encje (0.3).
-4. Ekrany konfiguracji i ustawień, HACS (0.4).
-5. **Nauka od nowa**; wymuszone przywrócenie z eksportu SAT na wypadek awarii (0.5).
+Controller** w Ustawienia → Urządzenia i usługi. Zob. [Instalacja i konfiguracja](docs/pl/instalacja.md).
 
 ## Raport z testów
 

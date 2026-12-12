@@ -305,7 +305,7 @@ def test_hot_water_burns_during_block_are_not_cut_short(
     start_block_burn(flame)
 
     assert flame.health_status == FlameStatus.HEALTHY
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
 
 
 def test_a_heating_burn_the_boiler_ends_for_hot_water_is_not_cut_short(
@@ -345,7 +345,7 @@ def test_a_spike_before_a_cylinder_reheat_does_not_warn(
         freezer.tick(timedelta(seconds=300))
         flame.update(boiler_state(False, setpoint=40.0, flow=40.0), BLOCK_OFF)
 
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
     assert flame.last_cut_short_peak_flow is None
 
 
@@ -367,7 +367,7 @@ def test_a_stale_block_state_does_not_judge_burns(
     start_block_burn(flame)
 
     assert flame.health_status == FlameStatus.HEALTHY
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
 
 
 def test_cut_burns_older_than_four_hours_are_forgotten(freezer: FrozenDateTimeFactory) -> None:
@@ -408,10 +408,10 @@ def test_an_ignition_spike_warns_only_when_the_boiler_cuts_the_burn(
         ignition_spike(flame, freezer, pwm_off_first=pwm_off_first)
 
     if pwm_off_first:
-        assert "overshoot protection" not in caplog.text
+        assert "raise the block setpoint" not in caplog.text
         assert flame.last_cut_short_peak_flow is None
     else:
-        assert "raise the overshoot protection value" in caplog.text
+        assert "raise the block setpoint" in caplog.text
         assert (flame.last_cut_short_peak_flow, flame.last_cut_short_setpoint) == (46.5, 40.0)
 
 
@@ -427,7 +427,7 @@ def test_a_burn_the_boiler_ends_after_the_ignition_spike_settled_does_not_warn(
             freezer.tick(timedelta(seconds=50))
         flame.update(boiler_state(False, setpoint=45.0, flow=42.2), BLOCK_ON)
 
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
     assert flame.last_cut_short_peak_flow is None
 
 
@@ -445,7 +445,7 @@ def test_a_cut_out_seen_with_the_flow_after_it_still_warns(
         freezer.tick(timedelta(seconds=310))
         flame.update(boiler_state(False, setpoint=40.0, flow=36.0), BLOCK_OFF)
 
-    assert "raise the overshoot protection value" in caplog.text
+    assert "raise the block setpoint" in caplog.text
     assert (flame.last_cut_short_peak_flow, flame.last_cut_short_setpoint) == (46.3, 40.0)
 
 
@@ -463,7 +463,7 @@ def test_a_hot_water_request_that_ends_before_the_flame_is_seen_is_a_hot_water_b
             freezer.tick(timedelta(seconds=5))
         flame.update(boiler_state(False, setpoint=45.0, flow=66.8), BLOCK_ON)
 
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
     assert (flame.sample_count_4h, flame.last_cycle_duration_seconds) == (1, 300.0)
 
 
@@ -480,7 +480,7 @@ def test_a_burn_far_above_its_setpoint_is_an_unflagged_hot_water_burn(
             freezer.tick(timedelta(seconds=5))
         flame.update(boiler_state(False, setpoint=45.0, flow=67.3), BLOCK_ON)
 
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
     assert (flame.sample_count_4h, flame.cut_short_burn_ends) == (1, ())
 
 
@@ -523,7 +523,7 @@ def test_a_burn_lit_above_the_cut_out_is_not_cut_short(
             freezer.tick(timedelta(seconds=2))
         flame.update(boiler_state(False, setpoint=45.0, flow=64.2), BLOCK_ON)
 
-    assert "overshoot protection" not in caplog.text
+    assert "raise the block setpoint" not in caplog.text
     assert flame.last_cut_short_peak_flow is None
     assert flame.cut_short_burn_ends == ()
 
@@ -560,7 +560,7 @@ def test_a_heating_burn_right_after_a_hot_water_burn_is_judged_as_heating(
     with caplog.at_level(logging.WARNING):
         ignition_spike(flame, freezer, pwm_off_first=False)
 
-    assert "raise the overshoot protection value" in caplog.text
+    assert "raise the block setpoint" in caplog.text
 
 
 @pytest.mark.parametrize("hot_water_from_ignition", [True, False], ids=["keep_warm", "mid_burn"])
