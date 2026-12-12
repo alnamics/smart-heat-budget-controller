@@ -22,6 +22,7 @@ from .sat_import import (
 
 if TYPE_CHECKING:
     from homeassistant.core import ServiceResponse
+    from homeassistant.util.json import JsonValueType
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_FILE = "file"
@@ -65,7 +66,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 translation_placeholders={"file": call.data[ATTR_FILE]},
             ) from error
         restored = await async_restore_from_export(hass, entry, export, call.data[ATTR_PARTS])
-        return {"restored": restored, "exported_at": export.get("exported_at")}
+        parts: list[JsonValueType] = [*restored]
+        return {"restored": parts, "exported_at": str(export.get("exported_at"))}
 
     hass.services.async_register(
         DOMAIN,
