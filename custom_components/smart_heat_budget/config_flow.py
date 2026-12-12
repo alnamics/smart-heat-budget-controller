@@ -669,7 +669,7 @@ class HeatBudgetOptionsFlowHandler(OptionsFlowWithReload):
     @property
     def _takes_setpoint(self) -> bool:
         """Whether the boiler takes a flow setpoint (everything but a plain switch)."""
-        return self.config_entry.data.get(CONF_MODE) != MODE_SWITCH
+        return bool(self.config_entry.data.get(CONF_MODE) != MODE_SWITCH)
 
     @property
     def _opentherm(self) -> bool:
