@@ -118,10 +118,11 @@
       },
       "calibrate_system": {
         "title": "Nastawa bloku",
-        "description": "Blok pali się na temperaturze zasilania, którą kocioł utrzymuje na minimalnej mocy. Kalibracja znajduje ją, prowadząc kocioł na minimalnej mocy do 40 minut; zostaw otwarte pętle.",
+        "description": "Blok pali się na minimalnej mocy przy temperaturze zasilania, na której ustala się kocioł. Wybierz, od czego zacząć; z włączonym *Dopasowuj nastawę bloku* (domyślnie) palenia bloków przesuwają ją dalej.",
         "menu_options": {
-          "calibrate": "Kalibruj (do 40 minut)",
-          "overshoot_protection": "Wpisz ręcznie"
+          "maximum_setpoint": "Maksymalna temperatura zasilania (zalecane; dalej schodzi sama)",
+          "overshoot_protection": "Wpisz własną wartość",
+          "calibrate": "Kalibruj (do 40 minut)"
         }
       },
       "calibrated": {

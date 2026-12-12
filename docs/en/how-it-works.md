@@ -78,7 +78,8 @@ flowing) and stays there. The block setpoint must sit just above it: lower, and 
 the setpoint and cuts the block short; far higher, and a boiler that does not keep to the
 modulation limit at every moment (at ignition, say) pushes its power up.
 
-The calibration finds the plateau once. After that, unless *Follow the block setpoint* is turned
+The setup starts it at the maximum flow temperature, at your own value or at the plateau the
+calibration finds. After that, unless *Follow the block setpoint* is turned
 off, every block burn teaches something:
 
 - two block burns cut short by the boiler within a day raise the setpoint by 1 K (not cut-outs

@@ -45,10 +45,13 @@ i pojawia się w *Wykrytych*.
    - *Termostaty pokojowe*: termostaty, których zawory otwierają pętle podłogówki. Kocioł zapala
      tylko, gdy któraś jest otwarta, a strażnik przepływu uczy się, które zestawy przepuszczają
      dość wody. Zostaw puste, jeśli pętle są zawsze otwarte.
-5. **Nastawa bloku** (nie dla przełącznika): *Kalibruj* prowadzi kocioł na minimalnej mocy do
-   40 minut i bierze temperaturę zasilania, na której się ustali. W trakcie zostaw otwarte pętle.
-   Albo wpisz wartość ręcznie (z poprzedniego sterownika albo około 5–8 K powyżej zwykłego
-   powrotu z podłogi). Nieudana kalibracja podpowiada osiągniętą wartość.
+5. **Nastawa bloku** (nie dla przełącznika), od której zaczynają się bloki:
+   - *Maksymalna temperatura zasilania* (zalecane): przy modulacji trzymanej na minimum kocioł nie
+     podgrzeje wody ponad poziom, na którym się ustala, więc najwyższa nastawa jest bezpieczna;
+     dopasowywanie nastawy bloku sprowadza ją potem w stronę tego poziomu, o pół kelwina na dobę;
+   - *Wpisz własną wartość*: z poprzedniego sterownika (wartość ochrony przed przegrzaniem z SAT);
+   - *Kalibruj*: prowadzi kocioł na minimalnej mocy do 40 minut i bierze zasilanie, na którym się
+     ustali; zostaw otwarte pętle. Nieudana kalibracja podpowiada osiągniętą wartość.
 6. **Producent**: wybrany z identyfikatora OpenTherm kotła, jeśli jest znany.
 
 Wszystko można zmienić później: połączenie, czujniki i pokoje przez *Zmień konfigurację*, resztę

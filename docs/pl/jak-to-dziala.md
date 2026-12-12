@@ -79,7 +79,8 @@ mniej wody) i tam się ustala. Nastawa bloku musi leżeć tuż nad nim: niższa,
 nastawy i przerwie blok; dużo wyższa, a kocioł, który nie w każdej chwili trzyma się limitu
 modulacji (np. przy zapłonie), podkręci moc.
 
-Kalibracja znajduje ten poziom raz. Potem, o ile *Dopasowuj nastawę bloku* nie jest wyłączone,
+Konfiguracja zaczyna od maksymalnej temperatury zasilania, od własnej wartości albo od poziomu
+znalezionego przez kalibrację. Potem, o ile *Dopasowuj nastawę bloku* nie jest wyłączone,
 każde palenie bloku czegoś uczy:
 
 - dwa palenia bloku przerwane przez kocioł w ciągu doby podnoszą nastawę o 1 K (nie liczą się

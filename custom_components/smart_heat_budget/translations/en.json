@@ -118,10 +118,11 @@
       },
       "calibrate_system": {
         "title": "Block setpoint",
-        "description": "A block burns at the flow temperature the boiler holds at its minimum power. The calibration finds it by running the boiler at minimum power for up to 40 minutes; keep some loops open.",
+        "description": "A block burns at minimum power at the flow temperature the boiler settles at. Choose where it starts; with *Follow the block setpoint* (on by default) the block burns move it from there.",
         "menu_options": {
-          "calibrate": "Calibrate (up to 40 minutes)",
-          "overshoot_protection": "Enter it by hand"
+          "maximum_setpoint": "The maximum flow temperature (recommended; follows down from there)",
+          "overshoot_protection": "Enter my own value",
+          "calibrate": "Calibrate (up to 40 minutes)"
         }
       },
       "calibrated": {

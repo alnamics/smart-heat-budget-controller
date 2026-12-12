@@ -75,7 +75,7 @@ async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> No
 
 
 async def reconfigure_to_manual_setpoint(
-    hass: HomeAssistant, entry: MockConfigEntry
+    hass: HomeAssistant, entry: MockConfigEntry, choice: str = "overshoot_protection"
 ) -> ConfigFlowResult:
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "sensors"
@@ -104,11 +104,9 @@ async def reconfigure_to_manual_setpoint(
     assert result["step_id"] == "rooms"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "calibrate_system"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "overshoot_protection"}
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": choice}
     )
-    assert result["step_id"] == "overshoot_protection"
-    return result
 
 
 async def test_reconfigure_takes_a_block_setpoint_by_hand(hass: HomeAssistant) -> None:
@@ -118,6 +116,7 @@ async def test_reconfigure_takes_a_block_setpoint_by_hand(hass: HomeAssistant) -
     entry.add_to_hass(hass)
 
     result = await reconfigure_to_manual_setpoint(hass, entry)
+    assert result["step_id"] == "overshoot_protection"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_MINIMUM_SETPOINT: 33.5}
     )
@@ -134,6 +133,25 @@ async def test_reconfigure_takes_a_block_setpoint_by_hand(hass: HomeAssistant) -
     assert entry.data["manufacturer"] == "DeDietrich"
 
 
+async def test_the_block_setpoint_can_start_at_the_maximum(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**DEFAULT_USER_DATA, CONF_DEVICE: "fake"},
+        options={CONF_MAXIMUM_SETPOINT: 45},
+    )
+    entry.add_to_hass(hass)
+
+    result = await reconfigure_to_manual_setpoint(hass, entry, "maximum_setpoint")
+    assert result["step_id"] == "manufacturer"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"manufacturer": "DeDietrich"}
+    )
+    await hass.async_block_till_done()
+
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.options[CONF_MINIMUM_SETPOINT] == 45
+
+
 async def test_a_block_setpoint_above_the_maximum_is_refused(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -143,6 +161,7 @@ async def test_a_block_setpoint_above_the_maximum_is_refused(hass: HomeAssistant
     entry.add_to_hass(hass)
 
     result = await reconfigure_to_manual_setpoint(hass, entry)
+    assert result["step_id"] == "overshoot_protection"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_MINIMUM_SETPOINT: 50}
     )

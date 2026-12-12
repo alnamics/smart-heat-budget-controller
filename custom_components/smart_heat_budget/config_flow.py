@@ -448,8 +448,24 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         self, _user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         return self.async_show_menu(
-            step_id="calibrate_system", menu_options=["calibrate", "overshoot_protection"]
+            step_id="calibrate_system",
+            menu_options=["maximum_setpoint", "overshoot_protection", "calibrate"],
         )
+
+    async def async_step_maximum_setpoint(
+        self, _user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Burn the blocks at the maximum flow temperature; following the burns brings it down.
+
+        With the modulation held at its minimum the boiler cannot heat the water past the flow
+        it settles at, so the highest setpoint is safe, and long block burns well below it lower
+        it step by step.
+        """
+        options = self.config_entry.options if self.config_entry else {}
+        self._set_minimum_setpoint(
+            float(options.get(CONF_MAXIMUM_SETPOINT, DEFAULT_MAXIMUM_SETPOINT))
+        )
+        return await self.async_step_manufacturer()
 
     async def async_step_calibrate(
         self, _user_input: dict[str, Any] | None = None

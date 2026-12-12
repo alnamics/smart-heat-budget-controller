@@ -45,10 +45,13 @@ itself and offered under *Discovered*.
    - *Room thermostats*: the thermostats whose valves open the floor loops. The boiler only
      lights while one is open, and the flow guard learns which combinations let enough water
      through. Leave empty if the loops are always open.
-5. **Block setpoint** (not for a switch): *Calibrate* runs the boiler at minimum power for up to
-   40 minutes and takes the flow temperature where it settles. Keep some loops open while it
-   runs. Or enter the value by hand (from an earlier controller, or about 5–8 K above the return
-   temperature the floor usually has). A failed calibration offers the value it reached.
+5. **Block setpoint** (not for a switch), where blocks start burning:
+   - *The maximum flow temperature* (recommended): with the modulation held at its minimum the
+     boiler cannot heat past the flow it settles at, so the highest setpoint is safe; following
+     the block setpoint then brings it down towards that flow, half a kelvin a day;
+   - *Enter my own value*: from an earlier controller (SAT's overshoot protection value);
+   - *Calibrate*: runs the boiler at minimum power for up to 40 minutes and takes the flow where
+     it settles; keep some loops open. A failed calibration offers the value it reached.
 6. **Manufacturer**: preselected from the boiler's OpenTherm member ID when it is known.
 
 Everything can be changed later: the connection, sensors and rooms through *Reconfigure*, the
