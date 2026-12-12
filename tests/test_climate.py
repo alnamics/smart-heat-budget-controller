@@ -7,6 +7,7 @@ import pytest
 from homeassistant.components.climate import HVACAction, HVACMode
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.smart_heat_budget.climate import HeatBudgetClimate
 from custom_components.smart_heat_budget.const import (
     CONF_ELECTRIC_POWER_ENTITY_ID,
     CONF_FLOOR_AREA,
@@ -26,8 +27,6 @@ from tests.const import DEFAULT_USER_DATA
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from custom_components.smart_heat_budget.climate import HeatBudgetClimate
-
 
 async def setup_climate(
     hass: HomeAssistant,
@@ -46,8 +45,9 @@ async def setup_climate(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    climate: HeatBudgetClimate = entry.runtime_data.climate
+    climate = entry.runtime_data.climate
     coordinator = entry.runtime_data.coordinator
+    assert isinstance(climate, HeatBudgetClimate)
     assert isinstance(coordinator, FakeCoordinator)
     await climate.async_set_target_temperature(21.0)
     await climate.async_set_hvac_mode(HVACMode.HEAT)
@@ -56,6 +56,9 @@ async def setup_climate(
 
 async def test_the_budget_drives_from_the_start(hass: HomeAssistant) -> None:
     entry, climate, _ = await setup_climate(hass)
+
+    for _ in range(12):
+        await climate.async_control_heating_loop()
 
     assert climate.heat_budget.ready
     assert climate.heat_budget.heat_loss == pytest.approx(0.12)

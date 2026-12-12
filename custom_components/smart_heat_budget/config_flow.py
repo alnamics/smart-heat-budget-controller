@@ -5,7 +5,7 @@ Home Assistant loads this platform for every config entry, so it exists before t
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.config_entries import ConfigFlow
 
@@ -18,5 +18,6 @@ if TYPE_CHECKING:
 class HeatBudgetFlowHandler(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, _user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    @override
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_abort(reason="not_available_yet")

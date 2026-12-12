@@ -2,6 +2,11 @@
   "config": {
     "abort": {
       "not_available_yet": "The setup screens arrive in the next version."
+    },
+    "step": {
+      "user": {
+        "title": "Smart Heat Budget Controller"
+      }
     }
   },
   "services": {
