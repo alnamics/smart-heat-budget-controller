@@ -30,7 +30,9 @@ STORAGE_SAVE_DELAY = 60
 def mqtt_store(
     hass: HomeAssistant, coordinator_class: type[MqttCoordinator], device_id: str
 ) -> Store[dict[str, Any]]:
-    return Store(hass, STORAGE_VERSION, snake_case(f"{coordinator_class.__name__}_{device_id}"))
+    return Store(
+        hass, STORAGE_VERSION, f"{DOMAIN}.{snake_case(f'{coordinator_class.__name__}_{device_id}')}"
+    )
 
 
 class MqttCoordinator(BoilerCoordinator):

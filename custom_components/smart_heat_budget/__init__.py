@@ -36,9 +36,11 @@ from .entity_ids import async_keep_english_entity_ids
 from .flame import flame_store
 from .heat_budget import heat_budget_store
 from .loop_measurement import loop_measurement_store
+from .mould import mould_store
 from .mqtt import mqtt_store
 from .mqtt.ems import EmsMqttCoordinator
 from .mqtt.opentherm import OpenThermMqttCoordinator
+from .sat_import import async_import_sat_state
 from .serial import id_scan_store
 from .services import async_setup_services
 
@@ -76,6 +78,8 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeatBudgetConfigEntry) -> bool:
     """Set up the boiler connection, the thermostat and its entities."""
+    await async_import_sat_state(hass, entry)
+
     coordinator = CoordinatorFactory().resolve(
         hass=hass,
         data=entry.data,
@@ -150,6 +154,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatBudgetConfigEntry) 
     await boiler_stats_store(hass, entry.entry_id).async_remove()
     await boiler_diagnostics_store(hass, entry.entry_id).async_remove()
     await loop_measurement_store(hass, entry.entry_id).async_remove()
+    await mould_store(hass, entry.entry_id).async_remove()
     if entry.data.get(CONF_MODE) == MODE_SERIAL:
         await id_scan_store(hass, entry.data[CONF_DEVICE]).async_remove()
 

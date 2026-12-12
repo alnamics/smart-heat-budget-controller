@@ -44,6 +44,8 @@ CONF_OUTSIDE_SENSOR_ENTITY_ID = "outside_sensor_entity_id"
 CONF_HUMIDITY_SENSOR_ENTITY_ID = "humidity_sensor_entity_id"
 # The room thermostats whose valves open the floor loops
 CONF_ROOMS = "rooms"
+# Set once SAT's learned state was taken over (or there was none)
+CONF_SAT_IMPORTED = "sat_imported"
 # A thermostat whose target follows into the controller's target
 CONF_THERMOSTAT = "thermostat"
 CONF_MINIMUM_SETPOINT = "minimum_setpoint"
