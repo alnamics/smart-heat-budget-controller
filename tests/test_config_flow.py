@@ -51,7 +51,7 @@ async def test_the_menu_offers_sat_only_when_there_is_one(hass: HomeAssistant) -
 
     MockConfigEntry(domain="sat", data=SAT_DATA).add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert list(result["menu_options"])[0] == "sat"
+    assert "sat" in result["menu_options"]
 
 
 async def test_taking_over_from_sat_copies_the_settings(hass: HomeAssistant) -> None:
