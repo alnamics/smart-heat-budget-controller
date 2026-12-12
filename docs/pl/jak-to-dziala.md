@@ -72,6 +72,26 @@ długość bloku = (kredyt + potrzeba × okres) ÷ minimalna moc
 Plan widać na termostacie: `heat_need_kw`, `heat_credit_kwh`, `heat_block_minutes`,
 `heat_block_active`, `next_block_start`, `next_block_end`.
 
+## Nastawa bloku
+
+Na minimalnej mocy zasilanie rośnie do poziomu kilka kelwinów ponad powrotem (wyżej, gdy płynie
+mniej wody) i tam się ustala. Nastawa bloku musi leżeć tuż nad nim: niższa, a kocioł dojdzie do
+nastawy i przerwie blok; dużo wyższa, a kocioł, który nie w każdej chwili trzyma się limitu
+modulacji (np. przy zapłonie), podkręci moc.
+
+Kalibracja znajduje ten poziom raz. Potem, o ile *Dopasowuj nastawę bloku* nie jest wyłączone,
+każde palenie bloku czegoś uczy:
+
+- dwa palenia bloku przerwane przez kocioł w ciągu doby podnoszą nastawę o 1 K (nie liczą się
+  wyłączenia przy za małym przepływie, zgaśnięcia płomienia ani przerwy na ciepłą wodę), najwyżej
+  do 1 K poniżej maksymalnej temperatury zasilania;
+- gdy ostatnie sześć lub więcej długich paleń bloku (10 minut i dłużej) ustaliło się 3 K lub
+  więcej poniżej nastawy, a przez dwie doby nic nie zostało przerwane, nastawa schodzi o 0,5 K,
+  najwyżej raz na dobę i nigdy bliżej niż 2 K nad najwyższym z nich.
+
+Wartość jest zapisywana jako nastawa bloku w ustawieniach. Termostat pokazuje
+`block_setpoint_plateau` (najwyższy ostatni poziom) i `block_setpoint_cut_shorts_24h`.
+
 ## Modulacja w największe mrozy
 
 Gdy dom potrzebuje więcej niż minimalna moc kotła (potrzeba uśredniona z godziny przez dwie

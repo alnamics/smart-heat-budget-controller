@@ -12,6 +12,7 @@ temperaturę zasilania (wszystko oprócz przełącznika) albo podających i przy
 | Tylko nauka | wył. | Czyta kocioł i się uczy, nic do niego nie wysyła. Zob. [Instalacja](instalacja.md#tylko-nauka). |
 | Maksymalna temperatura zasilania | 45 °C | Używana, gdy kocioł moduluje w największe mrozy. Dla wylewki najwyżej 45–50 °C. |
 | Nastawa bloku | z konfiguracji | Temperatura zasilania, którą kocioł utrzymuje na minimalnej mocy; na niej palą się bloki. |
+| Dopasowuj nastawę bloku | wł. | Podnosi ją o 1 K po dwóch przerwanych blokach w ciągu doby i obniża o 0,5 K na dobę, gdy długie palenia bloków ustalają się 3 K lub więcej poniżej niej. Zob. [Jak to działa](jak-to-dziala.md#nastawa-bloku). |
 | Tryb po starcie bez zapisanego stanu | grzanie | Grzanie albo wyłączony, gdy nic nie zostało przywrócone. |
 | Ochrona przed zamarzaniem po wyłączeniu | 6 °C | Po wyłączeniu pokój o tej temperaturze jest grzany wodą 30 °C, aż ogrzeje się o 1 K. 0 wyłącza. |
 | Maksymalny wiek odczytu temperatury | 6 h | Starszy odczyt oznacza zawieszony czujnik. |

@@ -42,6 +42,9 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   relight hold after hot water, heating kept on between blocks, frost protection, warm weather,
   presets, presence, windows, hot water, monitors and the loop measurement. No PID, heating
   curve or PWM.
+- `block_setpoint.py` (`BlockSetpointTuner`): the block setpoint the climate uses, raised after
+  cut-short block burns and lowered towards a plateau well below it; a change is written to the
+  entry's options without a reload.
 - `rooms.py`: whether a room thermostat's valve is open.
 - `sat_restore.py`: nothing is taken from SAT by itself, the budget learns from scratch. Only
   the `restore_from_sat_export` action (`services.py`), with a file named by hand and `force`

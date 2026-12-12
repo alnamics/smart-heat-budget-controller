@@ -20,7 +20,8 @@ Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
 - **Heat budget**: learns the heat loss (H), heat capacity (C), solar gain and the effect of
   wind; free heat from the house's electricity (with loads outside such as a car charger left
   out) or the floor area; plans with the weather forecast; corrects on the room temperature.
-- **Blocks at minimum power**, one per period, at the calibrated block setpoint; **modulation**
+- **Blocks at minimum power**, one per period, at a block setpoint that is calibrated once and
+  then follows the block burns; **modulation**
   at the maximum flow temperature, capped to the need, on the coldest days.
 - **Starting values** from an earlier controller, or learning from scratch; a **learn-only**
   mode that reads the boiler and sends nothing.

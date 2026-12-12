@@ -21,8 +21,10 @@ about a day to learn the house; the room correction works from the first hour. G
 settle.
 
 **Blocks are cut short by the boiler.** The block setpoint is too close to the flow the boiler
-reaches at minimum power: run *Calibrate block setpoint* with several loops open, or raise it by
-a few kelvin. A log line says *raise the block setpoint* when this is the cause.
+reaches at minimum power. With *Follow the block setpoint* on it goes up by itself after two cut
+blocks in a day; otherwise run *Calibrate block setpoint* with several loops open, or raise it by
+a few kelvin. At the maximum flow temperature there is no room left: too little water flows, so
+open more loops or check the filter (the log says *too little water flows, open more loops*).
 
 **The boiler lights in pauses.** With *Keep heating enabled between blocks* a boiler that lights
 against its own lowest setpoint has heating disabled in pauses for an hour; if it happens often,

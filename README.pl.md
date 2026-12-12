@@ -20,7 +20,8 @@ na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gatew
 - **Budżet ciepła**: uczy się strat ciepła (H), pojemności cieplnej (C), zysków od słońca
   i wpływu wiatru; obce ciepło z prądu domu (bez odbiorników poza domem, np. ładowarki auta) albo
   z powierzchni; planuje z prognozą pogody; koryguje po temperaturze w pokoju.
-- **Bloki na minimalnej mocy**, jeden na okres, na skalibrowanej nastawie bloku; **modulacja**
+- **Bloki na minimalnej mocy**, jeden na okres, na nastawie bloku skalibrowanej raz i potem
+  dopasowywanej do paleń; **modulacja**
   przy maksymalnej temperaturze zasilania, ograniczona do potrzeby, w największe mrozy.
 - **Wartości początkowe** z poprzedniego sterownika albo nauka od zera; tryb **tylko nauki**,
   który czyta kocioł i nic nie wysyła.

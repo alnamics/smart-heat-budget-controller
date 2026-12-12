@@ -62,11 +62,13 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from . import readings
+from .block_setpoint import BlockSetpointTuner
 from .boiler_diagnostics import BoilerDiagnostics
 from .boiler_stats import BoilerStats
 from .const import (
     CONF_ACTIVITY_TEMPERATURE,
     CONF_AWAY_TEMPERATURE,
+    CONF_BLOCK_SETPOINT_AUTO,
     CONF_BOILER_ANTI_CYCLING_TIME,
     CONF_CLIMATE_VALVE_OFFSET,
     CONF_COMFORT_SCHEDULE_ENTITY_ID,
@@ -100,6 +102,7 @@ from .const import (
     CONF_MAXIMUM_CONSUMPTION,
     CONF_MAXIMUM_RELATIVE_MODULATION,
     CONF_MINIMUM_CONSUMPTION,
+    CONF_MINIMUM_SETPOINT,
     CONF_OUTSIDE_HUMIDITY_ENTITY_ID,
     CONF_OUTSIDE_POWER_ENTITY_IDS,
     CONF_OUTSIDE_POWER_THRESHOLD,
@@ -419,6 +422,9 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         self._loops = LoopTracker(self._valve_opening_time)
         self._flow_waiting = False
         self._flow_holding_on = False
+        # The block setpoint, kept just above the flow the boiler settles at on minimum power
+        self._block_setpoint_auto = bool(options[CONF_BLOCK_SETPOINT_AUTO])
+        self.block_setpoint = BlockSetpointTuner(coordinator.minimum_setpoint, started=monotonic())
         self._init_extras(coordinator, options)
 
     def _init_extras(self, coordinator: BoilerCoordinator, options: dict[str, Any]) -> None:
@@ -832,6 +838,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             **({"mould_risk": mould} if (mould := self.mould.attributes) else {}),
             **({"airing": self.airing} if self.airing is not None else {}),
             **self.flow_guard.attributes,
+            "block_setpoint_auto": self._block_setpoint_auto and not self.learn_only,
+            **self.block_setpoint.attributes,
             **self._extras_attributes(),
         }
 
@@ -931,8 +939,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
     @property
     def minimum_setpoint_value(self) -> float:
-        """The setpoint of a block: the calibrated overshoot protection value."""
-        return self._coordinator.minimum_setpoint
+        """The setpoint of a block: calibrated, then followed from the block burns."""
+        return self.block_setpoint.value
 
     def _entity_state_float(self, entity_id: str) -> float | None:
         if (entity := self.hass.states.get(entity_id)) is None:
@@ -1202,6 +1210,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
             await self._async_control_setpoint()
             self._last_control_at = dt_util.utcnow()
+            self._run_guarded("block setpoint", self._follow_block_setpoint)
             await self._async_control_relative_modulation()
 
             if (
@@ -1293,6 +1302,54 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             else:
                 _LOGGER.info("The house needs less than the minimum power, blocks resume.")
             self._budget_overloaded = overloaded
+
+    def _follow_block_setpoint(self) -> None:
+        """Move the block setpoint after cut-short blocks, or towards a plateau well below it."""
+        coordinator = self._coordinator
+        if (
+            not self._block_setpoint_auto
+            or self.learn_only
+            or not coordinator.supports_setpoint_management
+        ):
+            return
+        block = min(self.minimum_setpoint_value, coordinator.maximum_setpoint)
+        burning = (
+            coordinator.flame_active
+            and not coordinator.heating_hot_water
+            and self._block_status == BlockStatus.ON
+            and not self._budget_overloaded
+            and not self._measuring_loops
+            and self._setpoint == block
+        )
+        previous = self.block_setpoint.value
+        changed = self.block_setpoint.update(
+            monotonic(),
+            burning=burning,
+            flow=coordinator.boiler_temperature,
+            cut_short_ends=coordinator.flame.cut_short_burn_ends,
+            water_limited=bool(self._rooms)
+            and self.flow_guard.too_little_flow(self._open_room_loops()),
+            maximum=coordinator.maximum_setpoint,
+        )
+        if changed is None:
+            return
+        if changed > previous:
+            _LOGGER.warning(
+                "The boiler cut block burns short at %.1f°C; the block setpoint goes up to %.1f°C.",
+                previous,
+                changed,
+            )
+        else:
+            _LOGGER.info(
+                "Block burns settled at %.1f°C at most; the block setpoint comes down to %.1f°C.",
+                self.block_setpoint.plateau or 0.0,
+                changed,
+            )
+        # Kept for the next start; no reload, the tuner already uses it
+        entry = self._config_entry
+        self.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_MINIMUM_SETPOINT: changed}
+        )
 
     async def _async_control_setpoint(self) -> None:
         """Send the setpoint of this step: a block, a pause or modulation."""

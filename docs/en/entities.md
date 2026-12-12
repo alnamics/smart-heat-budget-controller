@@ -14,6 +14,7 @@ Main attributes:
 | Attribute | Meaning |
 |---|---|
 | `setpoint`, `minimum_setpoint` | The flow temperature sent now, and the block setpoint. |
+| `block_setpoint_auto`, `block_setpoint_plateau`, `block_setpoint_cut_shorts_24h` | Following the block setpoint. |
 | `block`, `modulating` | The block now (on/off), and whether the boiler modulates instead. |
 | `learn_only` | Whether only learning. |
 | `heat_need_kw`, `heat_credit_kwh`, `heat_block_minutes`, `heat_block_active` | The plan. |

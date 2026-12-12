@@ -164,6 +164,7 @@
           "learn_only": "Learn only",
           "maximum_setpoint": "Maximum flow temperature",
           "minimum_setpoint": "Block setpoint",
+          "block_setpoint_auto": "Follow the block setpoint",
           "default_hvac_mode": "Mode after a start without saved state",
           "frost_protection_temperature": "Frost protection while off",
           "sensor_max_value_age": "Maximum age of a temperature reading"
@@ -172,6 +173,7 @@
           "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control.",
           "maximum_setpoint": "Used when the house needs more than the minimum power and the boiler modulates. For a screed floor at most 45–50 °C.",
           "minimum_setpoint": "The flow temperature the boiler holds at its minimum power, found by the calibration. Blocks burn at it.",
+          "block_setpoint_auto": "Raises the block setpoint by 1 K when the boiler cuts two block burns short in a day (not for too little water or a lost flame), and lowers it by 0.5 K a day while the long block burns all settle 3 K or more below it, keeping 2 K above them.",
           "frost_protection_temperature": "While switched off, a room this cold is heated with 30 °C water until it is 1 °C warmer; then the boiler is handed back. 0 turns it off.",
           "sensor_max_value_age": "An older reading counts as a stalled sensor."
         },

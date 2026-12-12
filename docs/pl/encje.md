@@ -14,6 +14,7 @@ Najważniejsze atrybuty:
 | Atrybut | Znaczenie |
 |---|---|
 | `setpoint`, `minimum_setpoint` | Wysłana teraz temperatura zasilania i nastawa bloku. |
+| `block_setpoint_auto`, `block_setpoint_plateau`, `block_setpoint_cut_shorts_24h` | Dopasowywanie nastawy bloku. |
 | `block`, `modulating` | Blok teraz (wł./wył.) i czy zamiast tego kocioł moduluje. |
 | `learn_only` | Czy tylko nauka. |
 | `heat_need_kw`, `heat_credit_kwh`, `heat_block_minutes`, `heat_block_active` | Plan. |

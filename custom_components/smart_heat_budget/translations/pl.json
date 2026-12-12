@@ -164,6 +164,7 @@
           "learn_only": "Tylko nauka",
           "maximum_setpoint": "Maksymalna temperatura zasilania",
           "minimum_setpoint": "Nastawa bloku",
+          "block_setpoint_auto": "Dopasowuj nastawę bloku",
           "default_hvac_mode": "Tryb po starcie bez zapisanego stanu",
           "frost_protection_temperature": "Ochrona przed zamarzaniem po wyłączeniu",
           "sensor_max_value_age": "Maksymalny wiek odczytu temperatury"
@@ -172,6 +173,7 @@
           "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła.",
           "maximum_setpoint": "Używana, gdy dom potrzebuje więcej niż minimalna moc i kocioł moduluje. Dla wylewki najwyżej 45–50 °C.",
           "minimum_setpoint": "Temperatura zasilania, którą kocioł utrzymuje na minimalnej mocy, znaleziona przez kalibrację. Na niej palą się bloki.",
+          "block_setpoint_auto": "Podnosi nastawę bloku o 1 K, gdy kocioł w ciągu doby przerwie dwa palenia bloku (nie z powodu za małego przepływu ani zgaśnięcia płomienia), i obniża ją o 0,5 K na dobę, gdy długie palenia bloków ustalają się 3 K lub więcej poniżej niej, zostawiając 2 K zapasu.",
           "frost_protection_temperature": "Po wyłączeniu pokój o tej temperaturze jest grzany wodą 30 °C, aż ogrzeje się o 1 °C; potem kocioł wraca do swojego termostatu. 0 wyłącza.",
           "sensor_max_value_age": "Starszy odczyt oznacza, że czujnik przestał raportować."
         },

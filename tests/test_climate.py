@@ -5,6 +5,7 @@ from unittest.mock import PropertyMock, patch
 
 import pytest
 from homeassistant.components.climate import HVACAction, HVACMode
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -26,6 +27,7 @@ from custom_components.smart_heat_budget.const import (
     BlockStatus,
 )
 from custom_components.smart_heat_budget.fake import FakeCoordinator
+from custom_components.smart_heat_budget.flame import Flame
 from custom_components.smart_heat_budget.heat_budget import HeatBudget
 from tests.const import DEFAULT_USER_DATA
 
@@ -216,4 +218,26 @@ async def test_learning_only_plans_but_leaves_the_burns_to_the_boiler(
     # The rooms are not switched around for a measurement the boiler would not burn for
     with pytest.raises(ServiceValidationError):
         await climate.async_measure_loops()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_cut_short_blocks_raise_the_block_setpoint(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass)
+    started = climate.block_setpoint.started
+
+    with (
+        patch.object(HeatBudget, "status", new_callable=PropertyMock, return_value=BlockStatus.ON),
+        patch.object(
+            Flame,
+            "cut_short_burn_ends",
+            new_callable=PropertyMock,
+            return_value=(started + 1, started + 2),
+        ),
+    ):
+        await climate.async_control_heating_loop()
+
+    assert climate.minimum_setpoint_value == 34
+    # Kept for the next start without a reload
+    assert entry.options[CONF_MINIMUM_SETPOINT] == 34
+    assert entry.state is ConfigEntryState.LOADED
     assert await hass.config_entries.async_unload(entry.entry_id)

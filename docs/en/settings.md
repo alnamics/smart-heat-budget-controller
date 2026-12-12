@@ -11,6 +11,7 @@ setpoint (everything but a switch) or that report and take a modulation (OpenThe
 | Learn only | off | Read the boiler and learn, send it nothing. See [Setup](setup.md#learn-only). |
 | Maximum flow temperature | 45 °C | Used when the boiler modulates on the coldest days. For a screed floor at most 45–50 °C. |
 | Block setpoint | from the setup | The flow temperature the boiler holds at its minimum power; blocks burn at it. |
+| Follow the block setpoint | on | Raises it by 1 K after two cut-short blocks in a day and lowers it by 0.5 K a day while long block burns settle 3 K or more below it. See [How it works](how-it-works.md#the-block-setpoint). |
 | Mode after a start without saved state | heat | Heat or off, when nothing was restored. |
 | Frost protection while off | 6 °C | While switched off, a room this cold is heated with 30 °C water until it is 1 K warmer. 0 turns it off. |
 | Maximum age of a temperature reading | 6 h | An older reading counts as a stalled sensor. |

@@ -47,6 +47,8 @@ CONF_ROOMS = "rooms"
 # A thermostat whose target follows into the controller's target
 CONF_THERMOSTAT = "thermostat"
 CONF_MINIMUM_SETPOINT = "minimum_setpoint"
+# Follow the block setpoint from how the block burns go
+CONF_BLOCK_SETPOINT_AUTO = "block_setpoint_auto"
 
 # Options
 CONF_MAXIMUM_SETPOINT = "maximum_setpoint"
@@ -118,6 +120,7 @@ OPTIONS_DEFAULTS: dict[str, Any] = {
     CONF_MAXIMUM_RELATIVE_MODULATION: 100,
     CONF_PUSH_SETPOINT_TO_THERMOSTAT: False,
     CONF_LEARN_ONLY: False,
+    CONF_BLOCK_SETPOINT_AUTO: True,
     CONF_CALIBRATION_FLAME_TIMEOUT: "00:10:00",
     CONF_CALIBRATION_PLATEAU_TIMEOUT: "00:40:00",
     CONF_BOILER_ANTI_CYCLING_TIME: "00:00:00",

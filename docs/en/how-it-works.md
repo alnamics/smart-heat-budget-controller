@@ -71,6 +71,26 @@ block length = (credit + need × period) ÷ minimum power
 The plan is visible on the thermostat: `heat_need_kw`, `heat_credit_kwh`, `heat_block_minutes`,
 `heat_block_active`, `next_block_start` and `next_block_end`.
 
+## The block setpoint
+
+At minimum power the flow climbs to a plateau some kelvin above the return (more with less water
+flowing) and stays there. The block setpoint must sit just above it: lower, and the boiler reaches
+the setpoint and cuts the block short; far higher, and a boiler that does not keep to the
+modulation limit at every moment (at ignition, say) pushes its power up.
+
+The calibration finds the plateau once. After that, unless *Follow the block setpoint* is turned
+off, every block burn teaches something:
+
+- two block burns cut short by the boiler within a day raise the setpoint by 1 K (not cut-outs
+  with too little water flowing, lost flames or a boiler stopping for hot water), at most up to
+  1 K under the maximum flow temperature;
+- when the last six or more long block burns (10 minutes or more) all settled 3 K or more below
+  the setpoint and nothing was cut short for two days, it comes down by 0.5 K, at most once a
+  day and never closer than 2 K above the highest of them.
+
+The value is saved as the block setpoint in the settings. The thermostat shows
+`block_setpoint_plateau` (the highest recent plateau) and `block_setpoint_cut_shorts_24h`.
+
 ## Modulation on the coldest days
 
 When the house needs more than the boiler's minimum power (the need, averaged over an hour,

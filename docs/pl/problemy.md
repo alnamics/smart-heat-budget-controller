@@ -21,8 +21,11 @@ około doby, żeby poznać dom; korekta po temperaturze w pokoju działa od pier
 ciepła domu*.
 
 **Kocioł przerywa bloki.** Nastawa bloku jest za blisko zasilania, które kocioł osiąga na
-minimalnej mocy: uruchom *Kalibruj nastawę bloku* przy kilku otwartych pętlach albo podnieś ją
-o kilka kelwinów. Gdy to jest przyczyną, w logach pojawia się *raise the block setpoint*.
+minimalnej mocy. Z włączonym *Dopasowuj nastawę bloku* podnosi się sama po dwóch przerwanych
+blokach w ciągu doby; inaczej uruchom *Kalibruj nastawę bloku* przy kilku otwartych pętlach albo
+podnieś ją o kilka kelwinów. Przy maksymalnej temperaturze zasilania nie ma już zapasu: płynie za
+mało wody, więc otwórz więcej pętli albo sprawdź filtr (w logach *too little water flows, open
+more loops*).
 
 **Kocioł zapala w przerwach.** Z opcją *Nie wyłączaj ogrzewania między blokami* kocioł, który
 zapala na własnej najniższej nastawie, ma ogrzewanie wyłączane w przerwach przez godzinę; jeśli

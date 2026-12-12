@@ -35,6 +35,7 @@ from pyotgw import OpenThermGateway
 from .const import (
     CONF_ACTIVITY_TEMPERATURE,
     CONF_AWAY_TEMPERATURE,
+    CONF_BLOCK_SETPOINT_AUTO,
     CONF_BOILER_ANTI_CYCLING_TIME,
     CONF_CALIBRATION_FLAME_TIMEOUT,
     CONF_CALIBRATION_PLATEAU_TIMEOUT,
@@ -728,6 +729,9 @@ class HeatBudgetOptionsFlowHandler(OptionsFlowWithReload):
                     default=float(minimum if minimum is not None else DEFAULT_MINIMUM_SETPOINT),
                 )
             ] = _number(MINIMUM_SETPOINT, MAXIMUM_SETPOINT, 0.5, "°C")
+            schema[
+                vol.Required(CONF_BLOCK_SETPOINT_AUTO, default=options[CONF_BLOCK_SETPOINT_AUTO])
+            ] = bool
         schema[vol.Required(CONF_DEFAULT_HVAC_MODE, default=options[CONF_DEFAULT_HVAC_MODE])] = (
             _choice("default_hvac_mode", [climate.HVACMode.HEAT, climate.HVACMode.OFF])
         )
