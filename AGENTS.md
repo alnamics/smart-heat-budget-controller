@@ -18,7 +18,7 @@ uv run ruff check --fix && uv run ruff format
 uv run ty check   # all rules are errors
 ```
 
-CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
+CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the HACS action.
 
 ## Layout
 
@@ -42,8 +42,11 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
   budget, flame, totals, diagnostics, mould) and its calibrated setpoint; SAT's files are only
   read.
 - `sensor.py`, `binary_sensor.py`, `button.py`, `number.py`, `serial/sensor.py`,
-  `serial/binary_sensor.py`: the entities. `config_flow.py` is a placeholder until the setup
-  screens.
+  `serial/binary_sensor.py`: the entities.
+- `config_flow.py`: setup (taking over from SAT through `sat_import.sat_settings`, or a
+  connection, sensors, rooms, block setpoint calibration and manufacturer) and the options,
+  grouped as general, presets, heat budget, rooms and windows, boiler, hot water and presence.
+  Options are stored flat; an `advanced` section is merged in.
 - `coordinator.py` (`BoilerCoordinator`): the backend contract; `coordinator_factory.py` maps the
   configured mode to `serial/` (pyotgw), `mqtt/` (OpenTherm Gateway and EMS-ESP), `esphome/`,
   `switch/` or `fake/` (tests). Backends advertise what they can do through `supports_*`.

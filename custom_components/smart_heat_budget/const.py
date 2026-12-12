@@ -21,6 +21,8 @@ MODE_FAKE = "fake"
 BOILER_DEADBAND = 2
 # A setpoint at or below this switches the boiler's heating off
 MINIMUM_SETPOINT = 10
+# The highest block setpoint the setup screens take
+MAXIMUM_SETPOINT = 70
 # Below this the setpoint heats nothing: the heater stays off
 COLD_SETPOINT = 28.2
 # A screed floor is safe up to this flow; a higher one needs a limit thermostat on the floor

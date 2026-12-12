@@ -1,11 +1,381 @@
 {
   "config": {
     "abort": {
-      "not_available_yet": "Ekrany konfiguracji pojawią się w następnej wersji."
+      "already_configured": "Ten kocioł jest już skonfigurowany.",
+      "reconfigure_successful": "Ustawienia zapisane.",
+      "already_in_progress": "Kalibracja już trwa.",
+      "unsupported_gateway": "Ten temat MQTT nie należy do obsługiwanej bramki."
+    },
+    "error": {
+      "maximum_setpoint_below_minimum_setpoint": "Nastawa bloku nie może być wyższa od maksymalnej temperatury zasilania.",
+      "invalid_device": "Nieprawidłowe urządzenie: użyj socket://host:port albo /dev/….",
+      "connection": "Nie można połączyć się z bramką.",
+      "unable_to_calibrate": "Kalibracja przerwana ({reason}). Wpisz nastawę bloku ręcznie.",
+      "sat_still_connected": "SAT jest nadal połączony z bramką, która przyjmuje jedno połączenie. Najpierw wyłącz wpis SAT, potem spróbuj ponownie."
+    },
+    "progress": {
+      "calibration": "Szukanie temperatury zasilania, którą kocioł utrzymuje na minimalnej mocy…\n\nTo trwa do około 40 minut."
     },
     "step": {
       "user": {
-        "title": "Smart Heat Budget Controller"
+        "title": "Smart Heat Budget Controller",
+        "description": "Jak podłączony jest kocioł?",
+        "menu_options": {
+          "sat": "Przejmij z SAT",
+          "mosquitto": "MQTT (OpenTherm Gateway, EMS-ESP)",
+          "esphome": "ESPHome OpenTherm",
+          "serial": "OpenTherm Gateway (port szeregowy lub sieć)",
+          "switch": "Przełącznik wł./wył."
+        }
+      },
+      "sat": {
+        "title": "Przejmij z SAT",
+        "description": "Kopiuje połączenie, czujniki, termostaty pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik. Przy pierwszym starcie kopiuje też to, czego SAT się nauczył: budżet ciepła, historię płomienia, liczniki, diagnostykę i ryzyko pleśni. Pliki SAT zostają bez zmian, więc można wrócić.\n\nDla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno połączenie.",
+        "data": {
+          "sat_entry": "Wpis SAT",
+          "learn_only": "Na razie tylko nauka"
+        },
+        "data_description": {
+          "learn_only": "Zalecane na pierwsze dni: ta integracja się uczy i obserwuje, a steruje termostat kotła. Wyłącz w ustawieniach, gdy plan będzie wyglądał dobrze."
+        }
+      },
+      "mosquitto": {
+        "title": "MQTT",
+        "description": "Która bramka publikuje kocioł przez MQTT?",
+        "data": {
+          "mode": "Bramka"
+        }
+      },
+      "mosquitto_opentherm": {
+        "title": "OpenTherm Gateway (MQTT)",
+        "description": "Główny temat MQTT i identyfikator bramki.",
+        "data": {
+          "name": "Nazwa",
+          "mqtt_topic": "Temat MQTT",
+          "device": "Identyfikator urządzenia"
+        }
+      },
+      "mosquitto_ems": {
+        "title": "EMS-ESP",
+        "description": "Temat MQTT EMS-ESP.",
+        "data": {
+          "name": "Nazwa",
+          "mqtt_topic": "Temat MQTT"
+        }
+      },
+      "esphome": {
+        "title": "ESPHome OpenTherm",
+        "description": "Urządzenie ESPHome, które rozmawia z kotłem.",
+        "data": {
+          "name": "Nazwa",
+          "device": "Urządzenie"
+        }
+      },
+      "serial": {
+        "title": "OpenTherm Gateway (port szeregowy lub sieć)",
+        "description": "Adres bramki, np. \"{example_device}\" albo /dev/ttyUSB0.",
+        "data": {
+          "name": "Nazwa",
+          "device": "Adres"
+        }
+      },
+      "switch": {
+        "title": "Przełącznik wł./wył.",
+        "description": "Przełącznik, zawór lub pomocnik logiczny włączający kocioł.",
+        "data": {
+          "name": "Nazwa",
+          "device": "Encja",
+          "minimum_setpoint": "Temperatura zasilania kotła"
+        }
+      },
+      "sensors": {
+        "title": "Czujniki",
+        "description": "Temperatura w pomieszczeniu, do której dąży sterowanie, i temperatura na zewnątrz.",
+        "data": {
+          "inside_sensor_entity_id": "Temperatura w środku",
+          "outside_sensor_entity_id": "Temperatura na zewnątrz",
+          "humidity_sensor_entity_id": "Wilgotność w środku"
+        },
+        "data_description": {
+          "outside_sensor_entity_id": "Czujniki albo encje pogody; używany jest pierwszy, który podaje wartość.",
+          "humidity_sensor_entity_id": "Do ryzyka pleśni i porad o wietrzeniu."
+        }
+      },
+      "rooms": {
+        "title": "Pokoje",
+        "description": "Termostaty pokojowe otwierają pętle podłogówki: kocioł zapala tylko, gdy któraś jest otwarta, i czeka na wystarczający przepływ.",
+        "data": {
+          "thermostat": "Termostat do naśladowania",
+          "rooms": "Termostaty pokojowe"
+        },
+        "data_description": {
+          "thermostat": "Jego temperatura docelowa staje się docelową tutaj, np. pokojowy termostat OpenTherm.",
+          "rooms": "Zostaw puste, jeśli pętle są zawsze otwarte."
+        }
+      },
+      "calibrate_system": {
+        "title": "Nastawa bloku",
+        "description": "Blok pali się na temperaturze zasilania, którą kocioł utrzymuje na minimalnej mocy. Kalibracja znajduje ją, prowadząc kocioł na minimalnej mocy do 40 minut; zostaw otwarte pętle.",
+        "menu_options": {
+          "calibrate": "Kalibruj (do 40 minut)",
+          "overshoot_protection": "Wpisz ręcznie"
+        }
+      },
+      "calibrated": {
+        "title": "Skalibrowano",
+        "description": "Kocioł utrzymuje {minimum_setpoint} °C na minimalnej mocy. Na tej nastawie palą się bloki.",
+        "menu_options": {
+          "calibrate": "Kalibruj ponownie",
+          "manufacturer": "Dalej"
+        }
+      },
+      "overshoot_protection": {
+        "title": "Nastawa bloku",
+        "description": "Temperatura zasilania, którą kocioł utrzymuje na minimalnej mocy. {reason}",
+        "data": {
+          "minimum_setpoint": "Nastawa bloku"
+        }
+      },
+      "manufacturer": {
+        "title": "Producent",
+        "description": "Niektóre kotły wymagają osobnej obsługi.",
+        "data": {
+          "manufacturer": "Producent"
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "maximum_setpoint_below_minimum_setpoint": "Maksymalna temperatura zasilania nie może być niższa od nastawy bloku.",
+      "calibration_timeout": "Czekanie na płomień musi być dłuższe od 0, a na ustalenie zasilania co najmniej 5 minut."
+    },
+    "step": {
+      "general": {
+        "title": "Ogólne",
+        "description": "Sterowanie, nastawa bloku i czujniki.",
+        "data": {
+          "learn_only": "Tylko nauka",
+          "maximum_setpoint": "Maksymalna temperatura zasilania",
+          "minimum_setpoint": "Nastawa bloku",
+          "default_hvac_mode": "Tryb po starcie bez zapisanego stanu",
+          "frost_protection_temperature": "Ochrona przed zamarzaniem po wyłączeniu",
+          "sensor_max_value_age": "Maksymalny wiek odczytu temperatury"
+        },
+        "data_description": {
+          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje obecny termostat. Na pierwsze dni po przejściu z SAT.",
+          "maximum_setpoint": "Używana, gdy dom potrzebuje więcej niż minimalna moc i kocioł moduluje. Dla wylewki najwyżej 45–50 °C.",
+          "minimum_setpoint": "Temperatura zasilania, którą kocioł utrzymuje na minimalnej mocy, znaleziona przez kalibrację. Na niej palą się bloki.",
+          "frost_protection_temperature": "Po wyłączeniu pokój o tej temperaturze jest grzany wodą 30 °C, aż ogrzeje się o 1 °C; potem kocioł wraca do swojego termostatu. 0 wyłącza.",
+          "sensor_max_value_age": "Starszy odczyt oznacza, że czujnik przestał raportować."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Zaawansowane",
+            "description": "Zostaw domyślne, jeśli nie wiesz, dlaczego zmieniać.",
+            "data": {
+              "target_temperature_step": "Krok temperatury docelowej",
+              "calibration_flame_timeout": "Kalibracja: czekanie na płomień",
+              "calibration_plateau_timeout": "Kalibracja: czekanie na stałe zasilanie",
+              "maximum_relative_modulation": "Maksymalna modulacja"
+            },
+            "data_description": {
+              "target_temperature_step": "Krok zmiany temperatury docelowej w encji klimatu.",
+              "calibration_flame_timeout": "Jak długo kalibracja czeka na zapłon palnika.",
+              "calibration_plateau_timeout": "Jak długo kalibracja grzeje, czekając na ustalenie się temperatury zasilania.",
+              "maximum_relative_modulation": "Ogranicza moc kotła podczas modulacji, w procentach."
+            }
+          }
+        }
+      },
+      "presets": {
+        "title": "Presety",
+        "description": "Temperatury pokojowe presetów.",
+        "data": {
+          "activity_temperature": "Aktywność",
+          "away_temperature": "Poza domem",
+          "sleep_temperature": "Sen",
+          "home_temperature": "W domu",
+          "comfort_temperature": "Komfort",
+          "push_setpoint_to_thermostat": "Przekazuj temperaturę docelową do termostatu kotła"
+        },
+        "data_description": {
+          "activity_temperature": "Używana też wtedy, gdy okno jest otwarte.",
+          "push_setpoint_to_thermostat": "Termostat podłączony do kotła ma tę samą temperaturę docelową i przejmuje sterowanie, gdy Home Assistant przestanie działać."
+        }
+      },
+      "heat_budget": {
+        "title": "Budżet ciepła",
+        "description": "Z czego budżet się uczy i z czym planuje.",
+        "data": {
+          "floor_area": "Ogrzewana powierzchnia",
+          "electric_power_entity_id": "Prąd całego domu",
+          "outside_power_entity_ids": "Prąd zużywany poza domem",
+          "outside_power_threshold": "Moc poza domem powyżej",
+          "weather_forecast_entity_id": "Prognoza pogody",
+          "heat_budget_forecast_hours": "Horyzont prognozy",
+          "comfort_schedule_entity_id": "Harmonogram komfortu",
+          "setback_temperature": "Obniżenie poza harmonogramem",
+          "warm_weather_shutdown_temperature": "Wyłączenie przy ciepłej pogodzie"
+        },
+        "data_description": {
+          "floor_area": "Daje obce ciepło od ludzi i urządzeń (6 W na m²), dopóki nie jest znany prąd poniżej. 0 je pomija.",
+          "electric_power_entity_id": "Czujnik mocy całego domu (W lub kW), np. Shelly EM. Jego średnia z tygodnia to obce ciepło: prawie cały prąd zużyty w środku zamienia się w ciepło.",
+          "outside_power_entity_ids": "Czujniki mocy odbiorników poza ogrzewanymi pomieszczeniami (ładowarka auta na podjeździe, pompa w ogrodzie); odejmowane od prądu domu.",
+          "outside_power_threshold": "Odczyty prądu domu powyżej tej mocy (kW) to odbiornik poza domem, np. ładowanie auta bez własnego czujnika, i są pomijane. 0 bierze każdy odczyt.",
+          "weather_forecast_entity_id": "Prognoza godzinowa: budżet planuje według horyzontu prognozy poniżej i uczy się zysków ze słońca z zachmurzenia.",
+          "heat_budget_forecast_hours": "Jak daleko do przodu liczy się prognozowana temperatura zewnętrzna. Wylewka oddaje ciepło przez wiele godzin: przy 6–8 budżet zaczyna grzać przed mroźną nocą, zamiast nadrabiać po niej.",
+          "comfort_schedule_entity_id": "Harmonogram włączony wtedy, gdy w domu ma być temperatura docelowa. Dogrzewanie zaczyna się na tyle wcześnie, żeby zdążyć.",
+          "setback_temperature": "O ile chłodniej poza harmonogramem. Przy wylewce duże obniżenia dają niewiele.",
+          "warm_weather_shutdown_temperature": "Ogrzewanie wyłącza się, gdy średnia dobowa temperatura zewnętrzna osiągnie tę wartość, i włącza 2 °C niżej. Ciepła woda działa dalej. 0 nigdy nie wyłącza."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Zaawansowane",
+            "description": "Zostaw domyślne, jeśli nie wiesz, dlaczego zmieniać.",
+            "data": {
+              "heat_loss_coefficient": "Straty ciepła domu",
+              "heat_capacity": "Pojemność cieplna domu",
+              "heat_budget_period": "Okres",
+              "heat_budget_minimum_burn": "Minimalne palenie"
+            },
+            "data_description": {
+              "heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem. 0 oznacza naukę (zalecane).",
+              "heat_capacity": "Ciepło, które dom magazynuje na każdy stopień: ściany, stropy i wylewka. 0 oznacza naukę (zalecane); mieszkanie z wylewkami ma około 4–11 kWh/K.",
+              "heat_budget_period": "Co tyle przybywa kredytu; dłuższy okres to rzadsze i dłuższe palenia.",
+              "heat_budget_minimum_burn": "Najkrótszy blok, dla którego warto zapalić palnik; mniejsza ilość ciepła czeka na następny okres."
+            }
+          }
+        }
+      },
+      "rooms_and_windows": {
+        "title": "Pokoje i okna",
+        "description": "Pętle pokojowe i okna.",
+        "data": {
+          "valve_opening_time": "Czas otwarcia siłowników",
+          "climate_valve_offset": "Próg otwarcia zaworu termostatu pokojowego",
+          "window_sensors": "Czujniki okien i drzwi",
+          "window_minimum_open_time": "Minimalny czas otwarcia okna",
+          "window_detection": "Wykrywaj otwarte okna po temperaturze",
+          "flow_wait_minutes": "Czekanie na otwartą pętlę"
+        },
+        "data_description": {
+          "valve_opening_time": "Jak długo otwierają się siłowniki termostatów pokojowych. Kocioł czeka tyle przed zapaleniem dla właśnie otwartej pętli.",
+          "climate_valve_offset": "Dla termostatów pokojowych, które nie podają, czy grzeją: pokój chce ciepła, gdy jest co najmniej o tyle poniżej swojej temperatury docelowej.",
+          "window_sensors": "Gdy któryś jest otwarty przez minimalny czas, grzanie się wstrzymuje (preset Aktywność).",
+          "window_minimum_open_time": "Jak długo czujnik okna musi być otwarty, zanim grzanie zostanie wstrzymane.",
+          "window_detection": "Bez czujników otwarcia: spadek o 0,8 °C w 10 minut albo o 0,3 °C w 30 minut wstrzymuje grzanie, aż pokój przestanie stygnąć (najwyżej 2 godziny). Wymaga czujnika z dokładnością do 0,1 °C.",
+          "flow_wait_minutes": "Gdy zapłony przy otwartych tylko niektórych zaworach pokojowych gasną (za mało wody), blok czeka, łącznie najdłużej tyle, na otwarcie kolejnej pętli albo na wystygnięcie wody, a potem i tak zapala; gdy woda zostaje za ciepła dla nauczonego skoku, czeka dalej, z jedną próbą na 6 godzin. 0 – bez czekania."
+        }
+      },
+      "boiler": {
+        "title": "Kocioł",
+        "description": "Zachowanie kotła, zużycie gazu i przeglądy.",
+        "data": {
+          "keep_heating_between_blocks": "Nie wyłączaj ogrzewania między blokami",
+          "hot_water_relight_margin": "Margines zapłonu po ciepłej wodzie",
+          "boiler_anti_cycling_time": "Blokada ponownego zapłonu w kotle",
+          "screed_maximum_temperature": "Maksymalne zasilanie dla wylewki",
+          "condensing_boiler": "Kocioł kondensacyjny",
+          "minimum_consumption": "Zużycie gazu na minimalnej mocy",
+          "maximum_consumption": "Zużycie gazu na maksymalnej mocy",
+          "gas_energy_content": "Ciepło z metra sześciennego gazu",
+          "gas_price": "Cena gazu za metr sześcienny",
+          "last_service_date": "Ostatni przegląd kotła",
+          "service_interval": "Odstęp między przeglądami (miesiące)"
+        },
+        "data_description": {
+          "keep_heating_between_blocks": "Pompa dalej krąży, a kocioł dwufunkcyjny nie przełącza zaworu na zasobnik po każdym bloku. Gdy woda zbliży się do najniższej nastawy kotła, ogrzewanie się wyłącza, żeby kocioł nie zapalał się na chwilę.",
+          "hot_water_relight_margin": "Po dogrzaniu zasobnika wymiennik jest jeszcze gorący: ogrzewanie zapala, gdy zasilanie spadnie o tyle poniżej nastawy bloku (co najmniej minuta, najwyżej trzy). 0 – zapłon od razu.",
+          "boiler_anti_cycling_time": "Własna przerwa kotła przed ponownym zapłonem. 0 zostawia wartości domyślne.",
+          "screed_maximum_temperature": "Zasilanie powyżej tej wartości przez 3 minuty zgłasza problem w Naprawach. 0 wyłącza.",
+          "condensing_boiler": "Do szacowania sprawności bez czujnika temperatury spalin.",
+          "gas_energy_content": "Około 10,2 kWh/m³ dla gazu ziemnego, 24 dla propanu. Używane do szacowania gazu, ciepła i przepływu wody.",
+          "gas_price": "Z dystrybucją, w Twojej walucie. 0 wyłącza czujnik kosztów.",
+          "last_service_date": "W Naprawach pojawi się przypomnienie o kolejnym przeglądzie."
+        }
+      },
+      "hot_water": {
+        "title": "Ciepła woda",
+        "description": "Temperatura zasobnika, harmonogram i przegrzew na legionellę.",
+        "data": {
+          "hot_water_comfort_temperature": "Temperatura ciepłej wody",
+          "hot_water_eco_temperature": "Temperatura eko",
+          "hot_water_schedule_entity_id": "Harmonogram ciepłej wody",
+          "water_meter_entity_id": "Licznik wody",
+          "legionella_day": "Dzień przegrzewu (legionella)",
+          "legionella_time": "Godzina przegrzewu"
+        },
+        "data_description": {
+          "hot_water_comfort_temperature": "0 zostawia ciepłą wodę kotłowi.",
+          "hot_water_eco_temperature": "Poza godzinami harmonogramu; 0 utrzymuje temperaturę ciepłej wody przez cały dzień.",
+          "hot_water_schedule_entity_id": "Harmonogram włączony w godzinach, w których używa się ciepłej wody.",
+          "water_meter_entity_id": "Licznik całkowitego zużycia wody (litry albo m³). Kontrola zasobnika pomija wtedy starty ogrzewania przy odkręconym kranie i liczy dogrzania zasobnika, których nie wyjaśnia zużycie wody.",
+          "legionella_day": "Raz w tygodniu zasobnik jest utrzymywany przez godzinę w 60 °C.",
+          "legionella_time": "Najlepiej w nocy."
+        }
+      },
+      "presence": {
+        "title": "Obecność",
+        "description": "Wyjście i powrót.",
+        "data": {
+          "presence_entity_ids": "Obecność",
+          "proximity_entity_id": "Odległość od domu",
+          "return_distance": "Odległość powrotu",
+          "outside_humidity_entity_id": "Wilgotność na zewnątrz"
+        },
+        "data_description": {
+          "presence_entity_ids": "Osoby, urządzenia śledzące, strefy lub grupy. Poza domem po 30 minutach nieobecności wszystkich.",
+          "proximity_entity_id": "Czujnik odległości (integracja Proximity), żeby wolna podłoga zaczęła grzać wcześniej.",
+          "return_distance": "Jak blisko ktoś musi być, żeby grzanie wróciło; 0 czeka, aż będzie w domu.",
+          "outside_humidity_entity_id": "Czujnik wilgotności na zewnątrz (Airly, stacja pogodowa) dla czujnika Warto wietrzyć, razem z temperaturą zewnętrzną. Bez niego obie wartości bierze z encji prognozy pogody."
+        }
+      },
+      "init": {
+        "title": "Ustawienia",
+        "menu_options": {
+          "general": "Ogólne",
+          "presets": "Presety",
+          "heat_budget": "Budżet ciepła",
+          "rooms_and_windows": "Pokoje i okna",
+          "boiler": "Kocioł",
+          "hot_water": "Ciepła woda",
+          "presence": "Obecność"
+        }
+      }
+    }
+  },
+  "selector": {
+    "mqtt_mode": {
+      "options": {
+        "mqtt_opentherm": "OpenTherm Gateway",
+        "mqtt_ems": "EMS-ESP (Bosch, Junkers, Buderus)"
+      }
+    },
+    "default_hvac_mode": {
+      "options": {
+        "heat": "Grzanie",
+        "off": "Wyłączony"
+      }
+    },
+    "heat_budget_period": {
+      "options": {
+        "30": "30 minut",
+        "60": "60 minut",
+        "90": "90 minut",
+        "120": "120 minut"
+      }
+    },
+    "legionella_day": {
+      "options": {
+        "off": "Wyłączony",
+        "0": "Poniedziałek",
+        "1": "Wtorek",
+        "2": "Środa",
+        "3": "Czwartek",
+        "4": "Piątek",
+        "5": "Sobota",
+        "6": "Niedziela"
       }
     }
   },

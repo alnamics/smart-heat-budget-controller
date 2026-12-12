@@ -3,9 +3,8 @@
 🇬🇧 [English version](README.md)
 
 > [!WARNING]
-> Prace w toku. Termostat, połączenia z kotłem i monitoring są gotowe; ekrany konfiguracji
-> dojdą w 0.4, więc integracji nie da się jeszcze dodać z interfejsu. Sterowanie zostaw
-> obecnemu termostatowi.
+> Wczesna wersja. Zacznij w trybie tylko nauki i zostaw sterowanie obecnemu termostatowi, aż
+> plan w atrybutach termostatu będzie wyglądał dobrze.
 
 Integracja Home Assistanta dla **ogrzewania podłogowego z kotłem gazowym, którego najmniejsza
 moc jest większa od tego, czego potrzebuje dom**. Zamiast krzywej grzewczej i PID prowadzi
@@ -27,17 +26,52 @@ Dla jakich kotłów: dwufunkcyjny albo jednofunkcyjny 20–35 kW w mieszkaniu al
 ocieplonym domu, który potrzebuje 1–3 kW, z podłogówką w wylewce i limitem zasilania 45 °C.
 Powstał na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gateway.
 
+## Instalacja
+
+W HACS dodaj `https://github.com/alnamics/smart-heat-budget-controller` jako własne repozytorium
+typu Integracja, zainstaluj i uruchom ponownie Home Assistanta. Potem dodaj **Smart Heat Budget
+Controller** w Ustawienia → Urządzenia i usługi.
+
+## Przejście z SAT
+
+1. Dla OpenTherm Gateway przez port lub sieć najpierw wyłącz wpis SAT: bramka przyjmuje jedno
+   połączenie. Przez MQTT obie integracje mogą działać obok siebie.
+2. Dodaj integrację i wybierz **Przejmij z SAT**. Kopiuje połączenie, czujniki, termostaty
+   pokojowe, nastawę bloku i ustawienia, które mają tu odpowiednik (krzywa grzewcza, PID i PWM
+   go nie mają). Przy pierwszym starcie kopiuje też to, czego SAT się nauczył: budżet ciepła,
+   historię płomienia, liczniki, diagnostykę kotła i ryzyko pleśni.
+3. Na pierwsze dni zostaw **Tylko nauka**. Integracja czyta kocioł i się uczy, ale nic do niego
+   nie wysyła, więc steruje termostat kotła. Porównaj plan (`heat_need_kw`, `heat_block_minutes`)
+   z tym, co robi dom.
+4. Wyłącz tylko naukę w Konfiguruj → Ogólne. Powrót: usuń lub wyłącz ten wpis i włącz z powrotem
+   SAT. Pliki SAT były tylko czytane, nigdy zmieniane.
+
+## Ustawienia
+
+Konfiguracja pyta o połączenie z kotłem, temperaturę w środku i na zewnątrz, termostaty
+pokojowe otwierające pętle podłogówki i nastawę bloku, którą kalibracja znajduje, prowadząc
+kocioł na minimalnej mocy do 40 minut. Reszta jest w Konfiguruj:
+
+- **Ogólne**: tylko nauka, maksymalna temperatura zasilania (gdy kocioł moduluje w największe
+  mrozy), nastawa bloku, ochrona przed zamarzaniem, wiek odczytów; zaawansowane: krok
+  temperatury, limity czasu kalibracji, maksymalna modulacja.
+- **Presety**: temperatury pokojowe presetów.
+- **Budżet ciepła**: powierzchnia i prąd domu jako obce ciepło, odbiorniki poza domem
+  (ładowarka auta), prognoza pogody i jej horyzont, harmonogram komfortu z obniżeniem,
+  wyłączenie w ciepłe dni; zaawansowane: stałe straty i pojemność, okres, najkrótszy blok.
+- **Pokoje i okna**: czas otwarcia siłowników, czujniki okien albo wykrywanie po temperaturze,
+  czekanie bloku na kolejną pętlę.
+- **Kocioł**: ogrzewanie włączone między blokami, margines zapłonu po ciepłej wodzie, blokada
+  zapłonu kotła, limit wylewki, zużycie i cena gazu, data przeglądu.
+- **Ciepła woda** i **Obecność**: harmonogram zasobnika i przegrzew na legionellę; wyjście
+  i powrót.
+
 ## Plan
 
 1. Moduły nauki i monitoringu z testami (0.1).
-2. **Połączenia z kotłem** (0.2): OpenTherm Gateway przez port/sieć i MQTT, ESPHome,
-   EMS-ESP, przełącznik wł./wył.; śledzenie płomienia i stan kotła; kalibracja minimalnej
-   nastawy; producenci; tryb tylko nauki, w którym nic nie jest wysyłane do kotła.
-3. **Termostat** (0.3): jedna ścieżka sterowania przez budżet ciepła, z przejściem na
-   modulację w największe mrozy, i jego encje; przy pierwszym starcie przejmuje to, czego SAT
-   nauczył się dla tego samego kotła, a pliki SAT zostawia bez zmian na wypadek powrotu.
-4. Ustawienia, pętle pokojowe, harmonogramy, obecność, okna, ciepła woda, komunikaty
-   w Naprawach; dokumentacja.
+2. Połączenia z kotłem (0.2).
+3. Termostat i jego encje, przejęcie stanu nauczonego przez SAT (0.3).
+4. **Ekrany konfiguracji i ustawień**, przejęcie z SAT, HACS (0.4).
 
 ## Raport z testów
 

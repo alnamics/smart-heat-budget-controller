@@ -1,11 +1,381 @@
 {
   "config": {
     "abort": {
-      "not_available_yet": "The setup screens arrive in the next version."
+      "already_configured": "This boiler is already set up.",
+      "reconfigure_successful": "The settings were saved.",
+      "already_in_progress": "A calibration is already running.",
+      "unsupported_gateway": "This MQTT topic does not belong to a supported gateway."
+    },
+    "error": {
+      "maximum_setpoint_below_minimum_setpoint": "The block setpoint can't be above the maximum flow temperature.",
+      "invalid_device": "This is not a valid device: use socket://host:port or /dev/….",
+      "connection": "Unable to connect to the gateway.",
+      "unable_to_calibrate": "The calibration stopped ({reason}). Enter the block setpoint by hand.",
+      "sat_still_connected": "SAT is still connected to the gateway, which takes one connection. Disable the SAT entry first, then try again."
+    },
+    "progress": {
+      "calibration": "Finding the flow temperature the boiler holds at its minimum power…\n\nThis takes up to about 40 minutes."
     },
     "step": {
       "user": {
-        "title": "Smart Heat Budget Controller"
+        "title": "Smart Heat Budget Controller",
+        "description": "How is the boiler connected?",
+        "menu_options": {
+          "sat": "Take over from SAT",
+          "mosquitto": "MQTT (OpenTherm Gateway, EMS-ESP)",
+          "esphome": "ESPHome OpenTherm",
+          "serial": "OpenTherm Gateway (serial or network)",
+          "switch": "On/off switch"
+        }
+      },
+      "sat": {
+        "title": "Take over from SAT",
+        "description": "Copies the connection, the sensors, the room thermostats, the block setpoint and the settings that have a counterpart here. On the first start the heat budget, flame history, totals, diagnostics and mould risk SAT learned are copied too. SAT's own files stay as they are, so you can switch back.\n\nFor an OpenTherm Gateway over serial or network disable the SAT entry first: the gateway takes one connection.",
+        "data": {
+          "sat_entry": "SAT entry",
+          "learn_only": "Learn only for now"
+        },
+        "data_description": {
+          "learn_only": "Recommended for the first days: this integration learns and watches, the boiler's own thermostat keeps control. Turn it off in the settings once the plan looks right."
+        }
+      },
+      "mosquitto": {
+        "title": "MQTT",
+        "description": "Which gateway publishes the boiler over MQTT?",
+        "data": {
+          "mode": "Gateway"
+        }
+      },
+      "mosquitto_opentherm": {
+        "title": "OpenTherm Gateway (MQTT)",
+        "description": "The top MQTT topic and the device ID of the gateway.",
+        "data": {
+          "name": "Name",
+          "mqtt_topic": "MQTT topic",
+          "device": "Device ID"
+        }
+      },
+      "mosquitto_ems": {
+        "title": "EMS-ESP",
+        "description": "The MQTT topic of EMS-ESP.",
+        "data": {
+          "name": "Name",
+          "mqtt_topic": "MQTT topic"
+        }
+      },
+      "esphome": {
+        "title": "ESPHome OpenTherm",
+        "description": "The ESPHome device that talks to the boiler.",
+        "data": {
+          "name": "Name",
+          "device": "Device"
+        }
+      },
+      "serial": {
+        "title": "OpenTherm Gateway (serial or network)",
+        "description": "The address of the gateway, such as \"{example_device}\" or /dev/ttyUSB0.",
+        "data": {
+          "name": "Name",
+          "device": "Address"
+        }
+      },
+      "switch": {
+        "title": "On/off switch",
+        "description": "A switch, valve or input boolean that turns the boiler on.",
+        "data": {
+          "name": "Name",
+          "device": "Entity",
+          "minimum_setpoint": "Flow temperature of the boiler"
+        }
+      },
+      "sensors": {
+        "title": "Sensors",
+        "description": "The room temperature the target is kept at, and the outside temperature.",
+        "data": {
+          "inside_sensor_entity_id": "Inside temperature",
+          "outside_sensor_entity_id": "Outside temperature",
+          "humidity_sensor_entity_id": "Inside humidity"
+        },
+        "data_description": {
+          "outside_sensor_entity_id": "Sensors or weather entities; the first that reports is used.",
+          "humidity_sensor_entity_id": "For the mould risk and the airing advice."
+        }
+      },
+      "rooms": {
+        "title": "Rooms",
+        "description": "Room thermostats open the floor loops: the boiler only lights while one is open, and waits for enough water to flow.",
+        "data": {
+          "thermostat": "Thermostat to follow",
+          "rooms": "Room thermostats"
+        },
+        "data_description": {
+          "thermostat": "Its target becomes the target here, such as the OpenTherm room thermostat.",
+          "rooms": "Leave empty if the loops are always open."
+        }
+      },
+      "calibrate_system": {
+        "title": "Block setpoint",
+        "description": "A block burns at the flow temperature the boiler holds at its minimum power. The calibration finds it by running the boiler at minimum power for up to 40 minutes; keep some loops open.",
+        "menu_options": {
+          "calibrate": "Calibrate (up to 40 minutes)",
+          "overshoot_protection": "Enter it by hand"
+        }
+      },
+      "calibrated": {
+        "title": "Calibrated",
+        "description": "The boiler holds {minimum_setpoint} °C at its minimum power. Blocks burn at it.",
+        "menu_options": {
+          "calibrate": "Calibrate again",
+          "manufacturer": "Continue"
+        }
+      },
+      "overshoot_protection": {
+        "title": "Block setpoint",
+        "description": "The flow temperature the boiler holds at its minimum power. {reason}",
+        "data": {
+          "minimum_setpoint": "Block setpoint"
+        }
+      },
+      "manufacturer": {
+        "title": "Manufacturer",
+        "description": "Some boilers need their own handling.",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "maximum_setpoint_below_minimum_setpoint": "The maximum flow temperature can't be below the block setpoint.",
+      "calibration_timeout": "The flame wait must be above 0 and the steady flow wait at least 5 minutes."
+    },
+    "step": {
+      "general": {
+        "title": "General",
+        "description": "Control, the block setpoint and the sensors.",
+        "data": {
+          "learn_only": "Learn only",
+          "maximum_setpoint": "Maximum flow temperature",
+          "minimum_setpoint": "Block setpoint",
+          "default_hvac_mode": "Mode after a start without saved state",
+          "frost_protection_temperature": "Frost protection while off",
+          "sensor_max_value_age": "Maximum age of a temperature reading"
+        },
+        "data_description": {
+          "learn_only": "Reads the boiler and learns, but sends it nothing: the current thermostat keeps control. Use it for the first days after switching from SAT.",
+          "maximum_setpoint": "Used when the house needs more than the minimum power and the boiler modulates. For a screed floor at most 45–50 °C.",
+          "minimum_setpoint": "The flow temperature the boiler holds at its minimum power, found by the calibration. Blocks burn at it.",
+          "frost_protection_temperature": "While switched off, a room this cold is heated with 30 °C water until it is 1 °C warmer; then the boiler is handed back. 0 turns it off.",
+          "sensor_max_value_age": "An older reading counts as a stalled sensor."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Leave these at their defaults unless you know why.",
+            "data": {
+              "target_temperature_step": "Target temperature step",
+              "calibration_flame_timeout": "Calibration: wait for the flame",
+              "calibration_plateau_timeout": "Calibration: wait for a steady flow",
+              "maximum_relative_modulation": "Maximum modulation"
+            },
+            "data_description": {
+              "target_temperature_step": "Step of the target temperature in the climate entity.",
+              "calibration_flame_timeout": "How long the calibration waits for the burner to light.",
+              "calibration_plateau_timeout": "How long the calibration heats while waiting for a steady flow temperature.",
+              "maximum_relative_modulation": "Caps the boiler's power while it modulates, in percent."
+            }
+          }
+        }
+      },
+      "presets": {
+        "title": "Presets",
+        "description": "Room temperatures of the presets.",
+        "data": {
+          "activity_temperature": "Activity",
+          "away_temperature": "Away",
+          "sleep_temperature": "Sleep",
+          "home_temperature": "Home",
+          "comfort_temperature": "Comfort",
+          "push_setpoint_to_thermostat": "Pass the target to the boiler's thermostat"
+        },
+        "data_description": {
+          "activity_temperature": "Also used while a window is open.",
+          "push_setpoint_to_thermostat": "Keeps the room thermostat attached to the boiler on the same target, as a backup if Home Assistant fails."
+        }
+      },
+      "heat_budget": {
+        "title": "Heat budget",
+        "description": "What the budget learns from and plans with.",
+        "data": {
+          "floor_area": "Heated floor area",
+          "electric_power_entity_id": "Electricity of the house",
+          "outside_power_entity_ids": "Electricity used outside the house",
+          "outside_power_threshold": "Power used outside above",
+          "weather_forecast_entity_id": "Weather forecast",
+          "heat_budget_forecast_hours": "Forecast horizon",
+          "comfort_schedule_entity_id": "Comfort schedule",
+          "setback_temperature": "Setback outside the schedule",
+          "warm_weather_shutdown_temperature": "Warm weather shutdown"
+        },
+        "data_description": {
+          "floor_area": "Gives the free heat of people and appliances (6 W per m²) until the electricity below is known. 0 leaves it out.",
+          "electric_power_entity_id": "A power sensor of the whole house (W or kW), e.g. a Shelly EM. Its mean over a week is the free heat: almost all electricity used inside ends up as heat.",
+          "outside_power_entity_ids": "Power sensors of loads outside the heated rooms (a car charger on the drive, a garden pump); taken off the house's electricity.",
+          "outside_power_threshold": "Readings of the house's electricity above this (kW) are a load outside, such as a car charging without its own sensor, and are left out. 0 keeps every reading.",
+          "weather_forecast_entity_id": "Hourly forecast: the budget plans with the forecast horizon below and learns the solar gain from the cloud cover.",
+          "heat_budget_forecast_hours": "How far ahead the forecast outdoor temperature counts. A screed floor passes the heat on over hours: 6 to 8 lets the budget heat ahead of a cold night instead of catching up after it.",
+          "comfort_schedule_entity_id": "A schedule that is on when the house should be at the target. The recovery starts early enough to be warm on time.",
+          "setback_temperature": "How much cooler the house is kept outside the schedule. A screed floor saves little with large setbacks.",
+          "warm_weather_shutdown_temperature": "Heating switches off while the daily mean outside temperature is at or above this, and back on 2 °C below. Hot water keeps working. 0 keeps heating on."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Leave these at their defaults unless you know why.",
+            "data": {
+              "heat_loss_coefficient": "Heat loss of the house",
+              "heat_capacity": "Heat capacity of the house",
+              "heat_budget_period": "Period",
+              "heat_budget_minimum_burn": "Minimum burn"
+            },
+            "data_description": {
+              "heat_loss_coefficient": "Heat the house loses per degree between inside and outside. 0 learns it (recommended).",
+              "heat_capacity": "Heat the house stores per degree: walls, ceilings and screed. 0 learns it (recommended); a flat with screed floors has about 4–11 kWh/K.",
+              "heat_budget_period": "Credit is added every period; longer periods give fewer, longer burns.",
+              "heat_budget_minimum_burn": "The shortest block worth lighting the burner for; less heat waits for the next period."
+            }
+          }
+        }
+      },
+      "rooms_and_windows": {
+        "title": "Rooms and windows",
+        "description": "The room loops and the windows.",
+        "data": {
+          "valve_opening_time": "Valve opening time",
+          "climate_valve_offset": "Room thermostat valve offset",
+          "window_sensors": "Window and door sensors",
+          "window_minimum_open_time": "Minimum time a window is open",
+          "window_detection": "Detect open windows from the temperature",
+          "flow_wait_minutes": "Wait for an open loop"
+        },
+        "data_description": {
+          "valve_opening_time": "How long the actuators of the room thermostats take to open. The boiler waits this long before lighting for a loop that just opened.",
+          "climate_valve_offset": "For room thermostats that don't report whether they heat: a room counts as wanting heat while it is at least this much below its target.",
+          "window_sensors": "While one is open for the minimum time, heating pauses (Activity preset).",
+          "window_minimum_open_time": "How long a window sensor must be open before heating pauses.",
+          "window_detection": "Without contact sensors: a drop of 0.8 °C in 10 minutes or 0.3 °C in 30 minutes pauses heating until the room stops cooling (2 hours at most). Needs a sensor with tenths of a degree.",
+          "flow_wait_minutes": "When ignitions with only some room valves open keep cutting out (too little water), a block waits, at most this long in all, for another loop to open or for its water to cool enough, before it lights anyway; where the water stays too warm for the learned rise it keeps waiting, with one try in 6 hours. 0 never waits."
+        }
+      },
+      "boiler": {
+        "title": "Boiler",
+        "description": "How the boiler behaves, its gas use and its service.",
+        "data": {
+          "keep_heating_between_blocks": "Keep heating enabled between blocks",
+          "hot_water_relight_margin": "Relight margin after hot water",
+          "boiler_anti_cycling_time": "Boiler anti-cycling time",
+          "screed_maximum_temperature": "Maximum flow for the screed",
+          "condensing_boiler": "Condensing boiler",
+          "minimum_consumption": "Gas use at minimum power",
+          "maximum_consumption": "Gas use at maximum power",
+          "gas_energy_content": "Heat per cubic metre of gas",
+          "gas_price": "Gas price per cubic metre",
+          "last_service_date": "Last boiler service",
+          "service_interval": "Service interval (months)"
+        },
+        "data_description": {
+          "keep_heating_between_blocks": "The pump keeps circulating and a combi boiler does not swing its diverter valve to the cylinder after every block. Heating is disabled once the water nears the lowest setpoint the boiler accepts, so it does not light briefly.",
+          "hot_water_relight_margin": "After a cylinder reheat the heat exchanger is still hot: heating lights once the flow is this far below the block's setpoint (at least a minute, at most three). 0 lights at once.",
+          "boiler_anti_cycling_time": "The boiler's own wait before it relights. 0 keeps the defaults.",
+          "screed_maximum_temperature": "Flow above this for 3 minutes raises a repair issue. 0 turns it off.",
+          "condensing_boiler": "For the efficiency estimate without a flue gas sensor.",
+          "gas_energy_content": "About 10.2 kWh/m³ for natural gas, 24 for propane. Used for the gas, heat and water flow estimates.",
+          "gas_price": "Including distribution, in your currency. 0 turns the cost sensor off.",
+          "last_service_date": "A repair issue reminds you when the next service is due."
+        }
+      },
+      "hot_water": {
+        "title": "Hot water",
+        "description": "The cylinder temperature, its schedule and the legionella boost.",
+        "data": {
+          "hot_water_comfort_temperature": "Hot water temperature",
+          "hot_water_eco_temperature": "Eco temperature",
+          "hot_water_schedule_entity_id": "Hot water schedule",
+          "water_meter_entity_id": "Water meter",
+          "legionella_day": "Legionella boost day",
+          "legionella_time": "Legionella boost start"
+        },
+        "data_description": {
+          "hot_water_comfort_temperature": "0 leaves the hot water to the boiler.",
+          "hot_water_eco_temperature": "Outside the schedule's hours; 0 uses the hot water temperature all day.",
+          "hot_water_schedule_entity_id": "A schedule that is on in the hours hot water is used.",
+          "water_meter_entity_id": "A total water meter (litres or m³). The cylinder check then leaves out heating starts with a tap open and counts the reheats no water use explains.",
+          "legionella_day": "Once a week the cylinder is held at 60 °C for an hour.",
+          "legionella_time": "Best in the night."
+        }
+      },
+      "presence": {
+        "title": "Presence",
+        "description": "Away and return.",
+        "data": {
+          "presence_entity_ids": "Presence",
+          "proximity_entity_id": "Distance to home",
+          "return_distance": "Return distance",
+          "outside_humidity_entity_id": "Outdoor humidity"
+        },
+        "data_description": {
+          "presence_entity_ids": "People, device trackers, zones or groups. Away after 30 minutes with nobody home.",
+          "proximity_entity_id": "A distance sensor (Proximity integration), so a slow floor starts warming early.",
+          "return_distance": "How close someone must be for the heating to come back; 0 waits until they are home.",
+          "outside_humidity_entity_id": "A humidity sensor outside (Airly, a weather station) for the Worth airing sensor, together with the outside temperature. Without it the weather forecast entity gives both."
+        }
+      },
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "general": "General",
+          "presets": "Presets",
+          "heat_budget": "Heat budget",
+          "rooms_and_windows": "Rooms and windows",
+          "boiler": "Boiler",
+          "hot_water": "Hot water",
+          "presence": "Presence"
+        }
+      }
+    }
+  },
+  "selector": {
+    "mqtt_mode": {
+      "options": {
+        "mqtt_opentherm": "OpenTherm Gateway",
+        "mqtt_ems": "EMS-ESP (Bosch, Junkers, Buderus)"
+      }
+    },
+    "default_hvac_mode": {
+      "options": {
+        "heat": "Heat",
+        "off": "Off"
+      }
+    },
+    "heat_budget_period": {
+      "options": {
+        "30": "30 minutes",
+        "60": "60 minutes",
+        "90": "90 minutes",
+        "120": "120 minutes"
+      }
+    },
+    "legionella_day": {
+      "options": {
+        "off": "Off",
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
       }
     }
   },

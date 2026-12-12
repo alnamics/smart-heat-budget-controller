@@ -3,9 +3,8 @@
 🇵🇱 [Polska wersja](README.pl.md)
 
 > [!WARNING]
-> Work in progress. The thermostat, the boiler connections and the monitoring are in place; the
-> setup screens follow in 0.4, so the integration cannot be added from the interface yet. Keep
-> your current thermostat in control.
+> Early version. Start in learn-only mode and keep your current thermostat in control until the
+> plan in the thermostat's attributes looks right.
 
 A Home Assistant integration for **underfloor heating with a gas boiler whose lowest power is
 above what the house needs**. Instead of a heating curve and a PID it keeps a heat budget:
@@ -26,16 +25,53 @@ The boilers it is made for: a combi or system boiler of 20–35 kW in a flat or 
 house that needs 1–3 kW, with screed underfloor heating and a 45 °C flow limit. It was
 developed on a De Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
 
+## Installation
+
+In HACS add `https://github.com/alnamics/smart-heat-budget-controller` as a custom repository of
+the Integration type, install it and restart Home Assistant. Then add **Smart Heat Budget
+Controller** under Settings → Devices & services.
+
+## Switching from SAT
+
+1. For an OpenTherm Gateway over serial or network, disable the SAT entry first: the gateway
+   takes one connection. Over MQTT both can run side by side.
+2. Add the integration and pick **Take over from SAT**. It copies the connection, the sensors,
+   the room thermostats, the block setpoint and the settings that have a counterpart here
+   (the heating curve, PID and PWM settings have none). On the first start it also copies what
+   SAT learned: the heat budget, the flame history, the totals, the boiler diagnostics and the
+   mould risk.
+3. Leave **Learn only** on for the first days. The integration reads the boiler and learns, but
+   sends it nothing, so the boiler's own thermostat keeps control. Compare the plan
+   (`heat_need_kw`, `heat_block_minutes`) with what the house does.
+4. Turn learn-only off under Settings → General. To go back, delete or disable this entry and
+   enable SAT again: SAT's files were only read, never changed.
+
+## Settings
+
+The setup asks for the boiler connection, the inside and outside temperature, the room
+thermostats that open the floor loops and the block setpoint, which the calibration finds by
+running the boiler at minimum power for up to 40 minutes. Everything else is under Configure:
+
+- **General**: learn only, the maximum flow temperature (used when the boiler modulates on the
+  coldest days), the block setpoint, frost protection, sensor age; advanced: the target step,
+  the calibration timeouts and the maximum modulation.
+- **Presets**: the room temperatures of the presets.
+- **Heat budget**: the floor area and the house's electricity for the free heat, loads outside
+  the house (a car charger), the weather forecast and its horizon, a comfort schedule with a
+  setback, warm weather shutdown; advanced: a fixed heat loss and capacity, the period and the
+  shortest block.
+- **Rooms and windows**: the valve opening time, window sensors or detection from the
+  temperature, and how long a block waits for another loop.
+- **Boiler**: keeping heating enabled between blocks, the relight margin after hot water, the
+  boiler's anti-cycling time, the screed limit, gas use and price, the service date.
+- **Hot water** and **Presence**: the cylinder schedule and legionella boost; away and return.
+
 ## Plan
 
 1. Learning and monitoring modules with their tests (0.1).
-2. **Boiler connections** (0.2): OpenTherm Gateway over serial/network and MQTT, ESPHome,
-   EMS-ESP, an on/off switch; flame tracking and the boiler state; the minimum setpoint
-   calibration; the manufacturers; a learn-only mode that sends the boiler nothing.
-3. **The thermostat** (0.3): one control path through the heat budget, with a fallback to
-   modulation on the coldest days, and its entities; on the first start it takes over what
-   SAT learned for the same boiler, leaving SAT's files as they are for a switch back.
-4. Settings, room loops, schedules, presence, windows, hot water, repair issues; documentation.
+2. Boiler connections (0.2).
+3. The thermostat and its entities, taking over SAT's learned state (0.3).
+4. **Setup and settings screens**, taking over from SAT, HACS (0.4).
 
 ## Field report
 
