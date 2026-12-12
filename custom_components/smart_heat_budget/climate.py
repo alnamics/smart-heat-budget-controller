@@ -363,17 +363,23 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         self._block_status: BlockStatus = BlockStatus.OFF
 
         # The house's electricity, without the loads outside it, is the budget's free heat
-        self._electric_power_entity_id: str | None = options[CONF_ELECTRIC_POWER_ENTITY_ID]
+        self._electric_power_entity_id: str | None = options[CONF_ELECTRIC_POWER_ENTITY_ID] or None
         self._outside_power_entity_ids: list[str] = list(
             options[CONF_OUTSIDE_POWER_ENTITY_IDS] or []
         )
         self._outside_power_threshold = float(options[CONF_OUTSIDE_POWER_THRESHOLD] or 0)
-        self._weather_forecast_entity_id: str | None = options[CONF_WEATHER_FORECAST_ENTITY_ID]
-        self._outside_humidity_entity_id: str | None = options[CONF_OUTSIDE_HUMIDITY_ENTITY_ID]
+        self._weather_forecast_entity_id: str | None = (
+            options[CONF_WEATHER_FORECAST_ENTITY_ID] or None
+        )
+        self._outside_humidity_entity_id: str | None = (
+            options[CONF_OUTSIDE_HUMIDITY_ENTITY_ID] or None
+        )
         self._weather_forecast: list[readings.ForecastHour] = []
         # A screed floor passes the heat on over hours, so the forecast counts that far ahead
         self._forecast_hours = float(options[CONF_HEAT_BUDGET_FORECAST_HOURS])
-        self._comfort_schedule_entity_id: str | None = options[CONF_COMFORT_SCHEDULE_ENTITY_ID]
+        self._comfort_schedule_entity_id: str | None = (
+            options[CONF_COMFORT_SCHEDULE_ENTITY_ID] or None
+        )
         self._setback_temperature = float(options[CONF_SETBACK_TEMPERATURE] or 0)
         self._minimum_consumption = float(options[CONF_MINIMUM_CONSUMPTION] or 0)
         self._maximum_consumption = float(options[CONF_MAXIMUM_CONSUMPTION] or 0)
@@ -422,8 +428,10 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         self.warm_weather = WarmWeatherShutdown(threshold) if threshold > 0 else None
         self._warm_weather_was_active = False
 
-        self._hot_water_schedule_entity_id: str | None = options[CONF_HOT_WATER_SCHEDULE_ENTITY_ID]
-        self._water_meter_entity_id: str | None = options[CONF_WATER_METER_ENTITY_ID]
+        self._hot_water_schedule_entity_id: str | None = (
+            options[CONF_HOT_WATER_SCHEDULE_ENTITY_ID] or None
+        )
+        self._water_meter_entity_id: str | None = options[CONF_WATER_METER_ENTITY_ID] or None
         self.hot_water_schedule: HotWaterSchedule | None = None
         comfort = float(options[CONF_HOT_WATER_COMFORT_TEMPERATURE] or 0)
         if comfort > 0 and coordinator.supports_hot_water_setpoint_management:
@@ -442,7 +450,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         self._hot_water_setpoint_sent: float | None = None
 
         self._presence_entity_ids = list(options[CONF_PRESENCE_ENTITY_IDS] or [])
-        self._proximity_entity_id: str | None = options[CONF_PROXIMITY_ENTITY_ID]
+        self._proximity_entity_id: str | None = options[CONF_PROXIMITY_ENTITY_ID] or None
         self.presence = (
             PresenceTracker(float(options[CONF_RETURN_DISTANCE] or 0))
             if self._presence_entity_ids
@@ -502,7 +510,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         await self.boiler_diagnostics.async_initialize()
         await self.heat_budget.async_initialize(self.hass, entry_id)
 
-        if self._weather_forecast_entity_id:
+        if self._weather_forecast_entity_id is not None:
             self.async_on_remove(
                 async_track_time_interval(
                     self.hass, self._async_refresh_weather_forecast, timedelta(minutes=30)
@@ -940,7 +948,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         An outdoor humidity sensor goes with the outside temperature the controller uses;
         without one the weather entity gives both.
         """
-        if self._outside_humidity_entity_id:
+        if self._outside_humidity_entity_id is not None:
             state = self.hass.states.get(self._outside_humidity_entity_id)
             humidity = float_value(state.state) if state is not None else None
             return self.current_outside_temperature, humidity
@@ -965,7 +973,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
     async def _async_refresh_weather_forecast(self, _time: datetime | None = None) -> None:
         entity_id = self._weather_forecast_entity_id
-        if not entity_id:
+        if entity_id is None:
             return
         try:
             response = await self.hass.services.async_call(
@@ -1597,7 +1605,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
         comfort: bool | None = None
         next_change: datetime | None = None
-        if self._comfort_schedule_entity_id and (
+        if self._comfort_schedule_entity_id is not None and (
             schedule := self.hass.states.get(self._comfort_schedule_entity_id)
         ):
             if schedule.state in (STATE_ON, STATE_OFF):
@@ -1791,7 +1799,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         if schedule is None or not self._coordinator.online:
             return
         comfort: bool | None = None
-        if self._hot_water_schedule_entity_id and (
+        if self._hot_water_schedule_entity_id is not None and (
             state := self.hass.states.get(self._hot_water_schedule_entity_id)
         ):
             comfort = {STATE_ON: True, STATE_OFF: False}.get(state.state)
@@ -1824,7 +1832,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         return any(known) if known else None
 
     def _return_distance_km(self) -> float | None:
-        if not self._proximity_entity_id:
+        if self._proximity_entity_id is None:
             return None
         state = self.hass.states.get(self._proximity_entity_id)
         if state is None or (value := float_value(state.state)) is None:

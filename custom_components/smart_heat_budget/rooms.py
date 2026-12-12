@@ -38,7 +38,7 @@ def wants_heat(state: State | None, valve_offset: float = 0.0) -> bool:
         return False
 
     if (hvac_action := state.attributes.get("hvac_action")) is not None:
-        return hvac_action == HVACAction.HEATING
+        return bool(hvac_action == HVACAction.HEATING)
 
     target = float_value(state.attributes.get("temperature"))
     current = float_value(state.attributes.get("current_temperature"))

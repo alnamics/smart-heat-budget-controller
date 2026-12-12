@@ -1,4 +1,9 @@
 {
+  "config": {
+    "abort": {
+      "not_available_yet": "The setup screens arrive in the next version."
+    }
+  },
   "services": {
     "measure_loops": {
       "name": "Measure loops",

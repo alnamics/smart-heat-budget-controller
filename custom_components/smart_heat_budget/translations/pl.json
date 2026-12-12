@@ -1,4 +1,9 @@
 {
+  "config": {
+    "abort": {
+      "not_available_yet": "Ekrany konfiguracji pojawią się w następnej wersji."
+    }
+  },
   "services": {
     "measure_loops": {
       "name": "Zmierz pętle",

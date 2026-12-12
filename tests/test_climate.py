@@ -46,7 +46,7 @@ async def setup_climate(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    climate = entry.runtime_data.climate
+    climate: HeatBudgetClimate = entry.runtime_data.climate
     coordinator = entry.runtime_data.coordinator
     assert isinstance(coordinator, FakeCoordinator)
     await climate.async_set_target_temperature(21.0)
