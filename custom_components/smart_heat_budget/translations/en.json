@@ -99,8 +99,8 @@
         },
         "data_description": {
           "floor_area": "Gives the free heat of people and appliances (6 W per m²) until the electricity is known. 0 leaves it out.",
-          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch.",
-          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss.",
+          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch. It only counts until the budget has learned something: changing it later has no effect.",
+          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss. It only counts until the budget has learned something: changing it later has no effect.",
           "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control. Turn it off later under Configure → General."
         }
       },
@@ -236,8 +236,8 @@
           "comfort_schedule_entity_id": "A schedule that is on when the house should be at the target. The recovery starts early enough to be warm on time.",
           "setback_temperature": "How much cooler the house is kept outside the schedule. A screed floor saves little with large setbacks.",
           "warm_weather_shutdown_temperature": "Heating switches off while the daily mean outside temperature is at or above this, and back on 2 °C below. Hot water keeps working. 0 keeps heating on.",
-          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch.",
-          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss."
+          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch. It only counts until the budget has learned something: changing it later has no effect.",
+          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss. It only counts until the budget has learned something: changing it later has no effect."
         },
         "sections": {
           "advanced": {
@@ -866,7 +866,7 @@
       "message": "A loop measurement is already running."
     },
     "loop_measurement_unavailable": {
-      "message": "Loop measurement needs room thermostats, a boiler that takes a setpoint, and the thermostat in heat mode."
+      "message": "Loop measurement needs room thermostats, a boiler that takes a setpoint, and the thermostat in heat mode and not learning only."
     },
     "entry_not_found": {
       "message": "No Smart Heat Budget Controller entry with this ID."

@@ -99,8 +99,8 @@
         },
         "data_description": {
           "floor_area": "Daje obce ciepło od ludzi i urządzeń (6 W na m²), dopóki nie jest znany prąd. 0 je pomija.",
-          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera.",
-          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat.",
+          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera. Liczy się tylko, dopóki budżet niczego się nie nauczył: późniejsza zmiana nic nie daje.",
+          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat. Liczy się tylko, dopóki budżet niczego się nie nauczył: późniejsza zmiana nic nie daje.",
           "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła. Wyłączysz później w Konfiguruj → Ogólne."
         }
       },
@@ -236,8 +236,8 @@
           "comfort_schedule_entity_id": "Harmonogram włączony wtedy, gdy w domu ma być temperatura docelowa. Dogrzewanie zaczyna się na tyle wcześnie, żeby zdążyć.",
           "setback_temperature": "O ile chłodniej poza harmonogramem. Przy wylewce duże obniżenia dają niewiele.",
           "warm_weather_shutdown_temperature": "Ogrzewanie wyłącza się, gdy średnia dobowa temperatura zewnętrzna osiągnie tę wartość, i włącza 2 °C niżej. Ciepła woda działa dalej. 0 nigdy nie wyłącza.",
-          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera.",
-          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat."
+          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera. Liczy się tylko, dopóki budżet niczego się nie nauczył: późniejsza zmiana nic nie daje.",
+          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat. Liczy się tylko, dopóki budżet niczego się nie nauczył: późniejsza zmiana nic nie daje."
         },
         "sections": {
           "advanced": {
@@ -866,7 +866,7 @@
       "message": "Pomiar pętli już trwa."
     },
     "loop_measurement_unavailable": {
-      "message": "Pomiar pętli wymaga termostatów pokojowych, kotła przyjmującego nastawę i termostatu w trybie grzania."
+      "message": "Pomiar pętli wymaga termostatów pokojowych, kotła przyjmującego nastawę i termostatu w trybie grzania, nie w trybie tylko nauki."
     },
     "entry_not_found": {
       "message": "Nie ma wpisu Smart Heat Budget Controller o tym identyfikatorze."

@@ -1156,7 +1156,12 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
                 or self.control_paused
                 or not self._coordinator.online
             ):
-                if self.hvac_mode == HVACMode.OFF and self._coordinator.online:
+                # Learning only, the boiler's own thermostat keeps it from freezing
+                if (
+                    self.hvac_mode == HVACMode.OFF
+                    and self._coordinator.online
+                    and not self.learn_only
+                ):
                     await self._async_run_guarded("frost protection", self._async_frost_protection)
                 return
 
@@ -1809,8 +1814,9 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
     async def _async_control_hot_water(self) -> None:
         schedule = self.hot_water_schedule
-        # A setpoint sent into an outage would be lost and not sent again
-        if schedule is None or not self._coordinator.online:
+        # A setpoint sent into an outage would be lost and not sent again; learning only, none
+        # is sent at all
+        if schedule is None or not self._coordinator.online or self.learn_only:
             return
         comfort: bool | None = None
         if self._hot_water_schedule_entity_id is not None and (
@@ -1901,8 +1907,10 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
                 translation_domain=DOMAIN, translation_key="loop_measurement_running"
             )
         rooms = self.loop_monitor.rooms if self.loop_monitor is not None else []
+        # Learning only, the boiler would not burn for it while the rooms are switched around
         if (
             not rooms
+            or self.learn_only
             or self.hvac_mode != HVACMode.HEAT
             or not self._coordinator.supports_setpoint_management
         ):

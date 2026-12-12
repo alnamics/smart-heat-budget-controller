@@ -133,7 +133,8 @@ class CalibrateButton(ClimateBoundEntity, ButtonEntity):
     @override
     @property
     def available(self) -> bool:
-        return self._climate.calibration is None
+        # Learning only, nothing is sent, so the boiler would never reach the plateau
+        return self._climate.calibration is None and not self._climate.learn_only
 
     @override
     async def async_press(self) -> None:

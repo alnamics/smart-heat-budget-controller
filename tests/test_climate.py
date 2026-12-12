@@ -5,6 +5,7 @@ from unittest.mock import PropertyMock, patch
 
 import pytest
 from homeassistant.components.climate import HVACAction, HVACMode
+from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smart_heat_budget.climate import HeatBudgetClimate
@@ -212,4 +213,7 @@ async def test_learning_only_plans_but_leaves_the_burns_to_the_boiler(
     assert climate._block_state() is None
     assert not climate.heating_kept_on
     assert coordinator.learn_only
+    # The rooms are not switched around for a measurement the boiler would not burn for
+    with pytest.raises(ServiceValidationError):
+        await climate.async_measure_loops()
     assert await hass.config_entries.async_unload(entry.entry_id)
