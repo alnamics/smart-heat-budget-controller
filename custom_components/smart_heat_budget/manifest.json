@@ -1,0 +1,14 @@
+{
+  "domain": "smart_heat_budget",
+  "name": "Smart Heat Budget Controller",
+  "codeowners": [
+    "@alnamics"
+  ],
+  "config_flow": false,
+  "documentation": "https://github.com/alnamics/smart-heat-budget-controller",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/alnamics/smart-heat-budget-controller/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
