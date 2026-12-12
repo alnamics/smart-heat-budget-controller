@@ -1,0 +1,500 @@
+{
+  "services": {
+    "measure_loops": {
+      "name": "Measure loops",
+      "description": "Measures the water flow of each heating loop by turning the room thermostats off and opening them one at a time while the burner runs at minimum power. Takes about 15 minutes per room; the thermostats are put back afterwards and the result comes as a notification."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "control_setpoint_synchro": {
+        "name": "Control setpoint synchro"
+      },
+      "relative_modulation_synchro": {
+        "name": "Relative modulation synchro"
+      },
+      "central_heating_synchro": {
+        "name": "Central heating synchro"
+      },
+      "boiler_health": {
+        "name": "Boiler health"
+      },
+      "boiler_fault": {
+        "name": "Boiler fault",
+        "state_attributes": {
+          "flags": {
+            "name": "Fault flags"
+          }
+        }
+      },
+      "flame_health": {
+        "name": "Flame health"
+      },
+      "window": {
+        "name": "Window"
+      },
+      "heating_control": {
+        "name": "Heating control",
+        "state_attributes": {
+          "problems": {
+            "name": "Problems"
+          }
+        }
+      },
+      "master_ch_enabled": {
+        "name": "Thermostat central heating ({source})"
+      },
+      "master_dhw_enabled": {
+        "name": "Thermostat hot water ({source})"
+      },
+      "master_cooling_enabled": {
+        "name": "Thermostat cooling ({source})"
+      },
+      "master_otc_enabled": {
+        "name": "Thermostat outside temperature correction ({source})"
+      },
+      "master_ch2_enabled": {
+        "name": "Thermostat central heating 2 ({source})"
+      },
+      "slave_fault_indication": {
+        "name": "Boiler fault ({source})"
+      },
+      "slave_ch_active": {
+        "name": "Boiler central heating ({source})"
+      },
+      "slave_dhw_active": {
+        "name": "Boiler hot water ({source})"
+      },
+      "slave_flame_on": {
+        "name": "Boiler flame ({source})"
+      },
+      "slave_cooling_active": {
+        "name": "Boiler cooling ({source})"
+      },
+      "slave_ch2_active": {
+        "name": "Boiler central heating 2 ({source})"
+      },
+      "slave_diagnostic_indication": {
+        "name": "Boiler diagnostics ({source})"
+      },
+      "slave_dhw_present": {
+        "name": "Boiler hot water present ({source})"
+      },
+      "slave_control_type": {
+        "name": "Boiler control type ({source})"
+      },
+      "slave_cooling_supported": {
+        "name": "Boiler cooling support ({source})"
+      },
+      "slave_dhw_config": {
+        "name": "Boiler hot water configuration ({source})"
+      },
+      "slave_master_low_off_pump": {
+        "name": "Boiler pump commands support ({source})"
+      },
+      "slave_ch2_present": {
+        "name": "Boiler central heating 2 present ({source})"
+      },
+      "slave_service_required": {
+        "name": "Boiler service required ({source})"
+      },
+      "slave_remote_reset": {
+        "name": "Boiler remote reset support ({source})"
+      },
+      "slave_low_water_pressure": {
+        "name": "Boiler low water pressure ({source})"
+      },
+      "slave_gas_fault": {
+        "name": "Boiler gas fault ({source})"
+      },
+      "slave_air_pressure_fault": {
+        "name": "Boiler air pressure fault ({source})"
+      },
+      "slave_water_overtemp": {
+        "name": "Boiler water over-temperature ({source})"
+      },
+      "remote_transfer_dhw": {
+        "name": "Remote hot water setpoint transfer support ({source})"
+      },
+      "remote_transfer_max_ch": {
+        "name": "Remote maximum central heating setpoint write support ({source})"
+      },
+      "remote_rw_dhw": {
+        "name": "Remote hot water setpoint write support ({source})"
+      },
+      "remote_rw_max_ch": {
+        "name": "Remote central heating setpoint write support ({source})"
+      },
+      "rovrd_man_prio": {
+        "name": "Remote override manual change priority ({source})"
+      },
+      "rovrd_auto_prio": {
+        "name": "Remote override program change priority ({source})"
+      },
+      "otgw_gpio_a_state": {
+        "name": "Gateway GPIO A"
+      },
+      "otgw_gpio_b_state": {
+        "name": "Gateway GPIO B"
+      },
+      "otgw_ignore_transitions": {
+        "name": "Gateway ignore transitions"
+      },
+      "otgw_ovrd_high_byte": {
+        "name": "Gateway override high byte"
+      },
+      "worth_airing": {
+        "name": "Worth airing"
+      }
+    },
+    "number": {
+      "hot_water_setpoint": {
+        "name": "Hot water setpoint"
+      }
+    },
+    "sensor": {
+      "boiler_power": {
+        "name": "Boiler power"
+      },
+      "boiler_consumption": {
+        "name": "Boiler gas consumption"
+      },
+      "error_value": {
+        "name": "Error value"
+      },
+      "boiler_manufacturer": {
+        "name": "Boiler manufacturer"
+      },
+      "flame_status": {
+        "name": "Flame status"
+      },
+      "boiler_status": {
+        "name": "Boiler status"
+      },
+      "boiler_fault_code": {
+        "name": "Boiler fault code"
+      },
+      "control_setpoint": {
+        "name": "Control setpoint ({source})"
+      },
+      "master_memberid": {
+        "name": "Thermostat member ID ({source})"
+      },
+      "slave_memberid": {
+        "name": "Boiler member ID ({source})"
+      },
+      "slave_oem_fault": {
+        "name": "Boiler OEM fault code ({source})"
+      },
+      "cooling_control": {
+        "name": "Cooling control signal ({source})"
+      },
+      "control_setpoint_2": {
+        "name": "Control setpoint 2 ({source})"
+      },
+      "room_setpoint_ovrd": {
+        "name": "Room setpoint override ({source})"
+      },
+      "slave_max_relative_modulation": {
+        "name": "Boiler maximum relative modulation ({source})"
+      },
+      "slave_max_capacity": {
+        "name": "Boiler maximum capacity ({source})"
+      },
+      "slave_min_mod_level": {
+        "name": "Boiler minimum modulation level ({source})"
+      },
+      "room_setpoint": {
+        "name": "Room setpoint ({source})"
+      },
+      "relative_mod_level": {
+        "name": "Relative modulation level ({source})"
+      },
+      "ch_water_pressure": {
+        "name": "Central heating water pressure ({source})"
+      },
+      "dhw_flow_rate": {
+        "name": "Hot water flow rate ({source})"
+      },
+      "room_setpoint_2": {
+        "name": "Room setpoint 2 ({source})"
+      },
+      "room_temp": {
+        "name": "Room temperature ({source})"
+      },
+      "ch_water_temp": {
+        "name": "Central heating water temperature ({source})"
+      },
+      "dhw_temp": {
+        "name": "Hot water temperature ({source})"
+      },
+      "outside_temp": {
+        "name": "Outside temperature ({source})"
+      },
+      "return_water_temp": {
+        "name": "Return water temperature ({source})"
+      },
+      "solar_storage_temp": {
+        "name": "Solar storage temperature ({source})"
+      },
+      "solar_coll_temp": {
+        "name": "Solar collector temperature ({source})"
+      },
+      "ch_water_temp_2": {
+        "name": "Central heating 2 water temperature ({source})"
+      },
+      "dhw_temp_2": {
+        "name": "Hot water 2 temperature ({source})"
+      },
+      "exhaust_temp": {
+        "name": "Exhaust temperature ({source})"
+      },
+      "boiler_fan_speed_setpoint": {
+        "name": "Fan speed setpoint ({source})"
+      },
+      "boiler_fan_speed": {
+        "name": "Fan speed ({source})"
+      },
+      "opentherm_ids": {
+        "name": "OpenTherm IDs"
+      },
+      "heat_exchanger_temp": {
+        "name": "Heat exchanger temperature ({source})"
+      },
+      "slave_dhw_max_setp": {
+        "name": "Hot water maximum setpoint ({source})"
+      },
+      "slave_dhw_min_setp": {
+        "name": "Hot water minimum setpoint ({source})"
+      },
+      "slave_ch_max_setp": {
+        "name": "Boiler maximum central heating setpoint ({source})"
+      },
+      "slave_ch_min_setp": {
+        "name": "Boiler minimum central heating setpoint ({source})"
+      },
+      "max_ch_setpoint": {
+        "name": "Maximum central heating setpoint ({source})"
+      },
+      "oem_diag": {
+        "name": "OEM diagnostic code ({source})"
+      },
+      "burner_starts": {
+        "name": "Total burner starts ({source})"
+      },
+      "ch_pump_starts": {
+        "name": "Central heating pump starts ({source})"
+      },
+      "dhw_pump_starts": {
+        "name": "Hot water pump starts ({source})"
+      },
+      "dhw_burner_starts": {
+        "name": "Hot water burner starts ({source})"
+      },
+      "burner_hours": {
+        "name": "Total burner hours ({source})"
+      },
+      "ch_pump_hours": {
+        "name": "Central heating pump hours ({source})"
+      },
+      "dhw_pump_hours": {
+        "name": "Hot water pump hours ({source})"
+      },
+      "dhw_burner_hours": {
+        "name": "Hot water burner hours ({source})"
+      },
+      "master_ot_version": {
+        "name": "Thermostat OpenTherm version ({source})"
+      },
+      "slave_ot_version": {
+        "name": "Boiler OpenTherm version ({source})"
+      },
+      "master_product_type": {
+        "name": "Thermostat product type ({source})"
+      },
+      "master_product_version": {
+        "name": "Thermostat product version ({source})"
+      },
+      "slave_product_type": {
+        "name": "Boiler product type ({source})"
+      },
+      "slave_product_version": {
+        "name": "Boiler product version ({source})"
+      },
+      "otgw_mode": {
+        "name": "Gateway/Monitor mode"
+      },
+      "otgw_dhw_ovrd": {
+        "name": "Gateway hot water override mode"
+      },
+      "otgw_about": {
+        "name": "Gateway firmware version"
+      },
+      "otgw_build": {
+        "name": "Gateway firmware build"
+      },
+      "otgw_setback_temp": {
+        "name": "Gateway setback temperature"
+      },
+      "otgw_setpoint_ovrd_mode": {
+        "name": "Gateway room setpoint override mode"
+      },
+      "otgw_smart_pwr": {
+        "name": "Gateway smart power mode"
+      },
+      "otgw_thermostat_detect": {
+        "name": "Gateway thermostat detection"
+      },
+      "otgw_vref": {
+        "name": "Gateway reference voltage setting"
+      },
+      "estimated_water_flow": {
+        "name": "Estimated water flow"
+      },
+      "flame_starts_last_hour": {
+        "name": "Flame starts in the last hour"
+      },
+      "total_starts": {
+        "name": "Burner starts"
+      },
+      "total_burn_hours": {
+        "name": "Burner hours"
+      },
+      "total_heating_kwh": {
+        "name": "Heat for space heating"
+      },
+      "total_hot_water_kwh": {
+        "name": "Heat for hot water"
+      },
+      "total_gas_m3": {
+        "name": "Estimated gas use"
+      },
+      "total_degree_days": {
+        "name": "Heating degree days"
+      },
+      "hot_water_cooling": {
+        "name": "Cylinder cooling by heating"
+      },
+      "open_loops": {
+        "name": "Open loops"
+      },
+      "loop_balance": {
+        "name": "Loops to rebalance"
+      },
+      "total_gas_cost": {
+        "name": "Estimated gas cost"
+      },
+      "boiler_efficiency": {
+        "name": "Estimated boiler efficiency"
+      },
+      "heat_need": {
+        "name": "Heat need"
+      },
+      "heat_loss": {
+        "name": "Heat loss of the house"
+      },
+      "total_hot_water_starts": {
+        "name": "Burner starts for hot water"
+      },
+      "total_hot_water_burn_hours": {
+        "name": "Burner hours for hot water"
+      },
+      "total_heating_mode_starts": {
+        "name": "Heating mode starts"
+      },
+      "total_heating_mode_hours": {
+        "name": "Heating mode hours"
+      },
+      "total_hot_water_mode_starts": {
+        "name": "Hot water mode starts"
+      },
+      "total_hot_water_mode_hours": {
+        "name": "Hot water mode hours"
+      },
+      "daily_summary": {
+        "name": "Yesterday's summary"
+      }
+    },
+    "button": {
+      "scan_opentherm_ids": {
+        "name": "Scan OpenTherm IDs"
+      },
+      "calibrate_overshoot_protection": {
+        "name": "Calibrate overshoot protection"
+      },
+      "service_report": {
+        "name": "Service report"
+      }
+    }
+  },
+  "exceptions": {
+    "esphome_device_not_found": {
+      "message": "ESPHome device {device_id} is not a main device in the device registry."
+    },
+    "mqtt_unavailable": {
+      "message": "MQTT is not available."
+    },
+    "serial_connect_failed": {
+      "message": "Could not connect to the gateway at {port}: {error}"
+    },
+    "unsupported_preset_mode": {
+      "message": "Preset mode {preset_mode} is not supported. Choose one of: {preset_modes}."
+    },
+    "loop_measurement_running": {
+      "message": "A loop measurement is already running."
+    },
+    "loop_measurement_unavailable": {
+      "message": "Loop measurement needs room thermostats, a boiler that takes a setpoint, and the thermostat in heat mode."
+    }
+  },
+  "issues": {
+    "setup_failed": {
+      "title": "{title} is not controlling the boiler",
+      "description": "Setting up {title} failed and Home Assistant keeps retrying: {error}\n\nWhile it retries, the room thermostat attached to the boiler is in control."
+    },
+    "low_water_pressure": {
+      "title": "{title}: low water pressure",
+      "description": "The heating system pressure is {pressure} bar. Top the system up to about 1.2–1.5 bar (cold) and check for leaks or a flat expansion vessel if it keeps dropping. This issue clears itself above 0.9 bar."
+    },
+    "boiler_fault": {
+      "title": "{title}: the boiler reports a fault",
+      "description": "The boiler reports a fault (manufacturer code {code}). Check the boiler display and its manual. This issue clears itself when the boiler no longer reports the fault."
+    },
+    "frequent_flame_loss": {
+      "title": "{title}: the boiler often loses its flame",
+      "description": "{count} heating burns of {title} lost their flame in the last day and the boiler had to light again. A few are normal; this many usually mean a worn or misplaced ionisation electrode, flue gas drawn back into the air intake (wind, a leaking flue), low gas pressure at peak times or a burner that needs calibrating. Have the boiler serviced. This issue clears itself when the flame holds again."
+    },
+    "cylinder_cools_in_heating": {
+      "title": "{title}: heating cools the hot water cylinder",
+      "description": "With no hot water drawn, the cylinder of {title} has cooled by about {drop} K in the first minutes of a heating burn (median of the last burns). Heating water probably reaches the cylinder coil when heating starts: the diverter valve may not close fully or not switch cleanly. Each drop brings the next cylinder reheat forward. Mention it at the next service; the issue clears itself when the drop is below 1 K."
+    },
+    "heat_exchanger_fouling": {
+      "title": "{title}: the heat exchanger may need cleaning",
+      "description": "In settled heating burns the flue gas has been about {gap} K warmer than the return water over the last day. A clean condensing boiler stays within a few kelvin, so the heat exchanger or the burner may need a service."
+    },
+    "pressure_falling": {
+      "title": "{title}: water pressure keeps falling",
+      "description": "The water pressure of {title} fell by {per_week} bar a week over the last days, to {pressure} bar. Look for a leak or a failing expansion vessel before the boiler locks out."
+    },
+    "screed_overheat": {
+      "title": "{title}: flow water too hot for the floor",
+      "description": "{title} sent {flow} °C to the floor for minutes, above the {limit} °C limit. Check the boiler's maximum heating temperature."
+    },
+    "low_water_flow": {
+      "title": "{title}: too little water through the heating",
+      "description": "The flow of {title} ran {spread} K warmer than the return in settled burns. Too little water moves: check the loops, the filter and for air in the system."
+    },
+    "boiler_service_due": {
+      "title": "{title}: boiler service due",
+      "description": "The service of {title} was due on {due}."
+    },
+    "gas_use_increased": {
+      "title": "{title}: gas use went up",
+      "description": "{title} used {percent} % more gas per degree day last week than in the weeks before. Look for an open window, a closed loop or a boiler problem."
+    },
+    "mould_risk": {
+      "title": "{title}: mould risk in {rooms}",
+      "description": "Over the last day the air at the coldest surfaces of {rooms} (outside wall corners, window reveals) was at about {humidity} % relative humidity on average. Mould grows from about 80 %. The room humidity is high for the outside temperature: air the rooms more often or longer, use the bathroom and kitchen fans, dry laundry outside the flat, and keep furniture a few centimetres off outside walls. The issue clears itself once the daily mean is below 75 %."
+    }
+  }
+}

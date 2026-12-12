@@ -1,0 +1,500 @@
+{
+  "services": {
+    "measure_loops": {
+      "name": "Zmierz pętle",
+      "description": "Mierzy przepływ wody w każdej pętli: wyłącza termostaty pokojowe i otwiera je po kolei, gdy palnik pracuje na minimalnej mocy. Około 15 minut na pomieszczenie; potem termostaty wracają do poprzednich ustawień, a wynik przychodzi jako powiadomienie."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "control_setpoint_synchro": {
+        "name": "Synchronizacja nastawy"
+      },
+      "relative_modulation_synchro": {
+        "name": "Synchronizacja modulacji"
+      },
+      "central_heating_synchro": {
+        "name": "Synchronizacja ogrzewania"
+      },
+      "boiler_health": {
+        "name": "Stan kotła"
+      },
+      "boiler_fault": {
+        "name": "Usterka kotła",
+        "state_attributes": {
+          "flags": {
+            "name": "Flagi usterek"
+          }
+        }
+      },
+      "flame_health": {
+        "name": "Stan płomienia"
+      },
+      "window": {
+        "name": "Okno"
+      },
+      "heating_control": {
+        "name": "Sterowanie ogrzewaniem",
+        "state_attributes": {
+          "problems": {
+            "name": "Problemy"
+          }
+        }
+      },
+      "master_ch_enabled": {
+        "name": "Termostat: ogrzewanie ({source})"
+      },
+      "master_dhw_enabled": {
+        "name": "Termostat: ciepła woda ({source})"
+      },
+      "master_cooling_enabled": {
+        "name": "Termostat: chłodzenie ({source})"
+      },
+      "master_otc_enabled": {
+        "name": "Termostat: korekta pogodowa ({source})"
+      },
+      "master_ch2_enabled": {
+        "name": "Termostat: ogrzewanie 2 ({source})"
+      },
+      "slave_fault_indication": {
+        "name": "Kocioł: usterka ({source})"
+      },
+      "slave_ch_active": {
+        "name": "Kocioł: ogrzewanie ({source})"
+      },
+      "slave_dhw_active": {
+        "name": "Kocioł: ciepła woda ({source})"
+      },
+      "slave_flame_on": {
+        "name": "Kocioł: płomień ({source})"
+      },
+      "slave_cooling_active": {
+        "name": "Kocioł: chłodzenie ({source})"
+      },
+      "slave_ch2_active": {
+        "name": "Kocioł: ogrzewanie 2 ({source})"
+      },
+      "slave_diagnostic_indication": {
+        "name": "Kocioł: diagnostyka ({source})"
+      },
+      "slave_dhw_present": {
+        "name": "Kocioł: ciepła woda dostępna ({source})"
+      },
+      "slave_control_type": {
+        "name": "Kocioł: rodzaj sterowania ({source})"
+      },
+      "slave_cooling_supported": {
+        "name": "Kocioł: obsługa chłodzenia ({source})"
+      },
+      "slave_dhw_config": {
+        "name": "Kocioł: konfiguracja ciepłej wody ({source})"
+      },
+      "slave_master_low_off_pump": {
+        "name": "Kocioł: sterowanie pompą ({source})"
+      },
+      "slave_ch2_present": {
+        "name": "Kocioł: ogrzewanie 2 dostępne ({source})"
+      },
+      "slave_service_required": {
+        "name": "Kocioł: wymagany serwis ({source})"
+      },
+      "slave_remote_reset": {
+        "name": "Kocioł: zdalny reset ({source})"
+      },
+      "slave_low_water_pressure": {
+        "name": "Kocioł: niskie ciśnienie wody ({source})"
+      },
+      "slave_gas_fault": {
+        "name": "Kocioł: usterka gazu ({source})"
+      },
+      "slave_air_pressure_fault": {
+        "name": "Kocioł: usterka ciśnienia powietrza ({source})"
+      },
+      "slave_water_overtemp": {
+        "name": "Kocioł: przegrzanie wody ({source})"
+      },
+      "remote_transfer_dhw": {
+        "name": "Zdalny odczyt nastawy ciepłej wody ({source})"
+      },
+      "remote_transfer_max_ch": {
+        "name": "Zdalny odczyt maks. nastawy ogrzewania ({source})"
+      },
+      "remote_rw_dhw": {
+        "name": "Zdalny zapis nastawy ciepłej wody ({source})"
+      },
+      "remote_rw_max_ch": {
+        "name": "Zdalny zapis maks. nastawy ogrzewania ({source})"
+      },
+      "rovrd_man_prio": {
+        "name": "Priorytet zmiany ręcznej nad zdalną ({source})"
+      },
+      "rovrd_auto_prio": {
+        "name": "Priorytet programu nad zdalną zmianą ({source})"
+      },
+      "otgw_gpio_a_state": {
+        "name": "Bramka: GPIO A"
+      },
+      "otgw_gpio_b_state": {
+        "name": "Bramka: GPIO B"
+      },
+      "otgw_ignore_transitions": {
+        "name": "Bramka: ignorowanie przejść"
+      },
+      "otgw_ovrd_high_byte": {
+        "name": "Bramka: nadpisanie starszego bajtu"
+      },
+      "worth_airing": {
+        "name": "Warto wietrzyć"
+      }
+    },
+    "number": {
+      "hot_water_setpoint": {
+        "name": "Temperatura ciepłej wody"
+      }
+    },
+    "sensor": {
+      "boiler_power": {
+        "name": "Moc kotła"
+      },
+      "boiler_consumption": {
+        "name": "Zużycie gazu przez kocioł"
+      },
+      "error_value": {
+        "name": "Odchyłka temperatury"
+      },
+      "boiler_manufacturer": {
+        "name": "Producent kotła"
+      },
+      "flame_status": {
+        "name": "Stan płomienia"
+      },
+      "boiler_status": {
+        "name": "Stan kotła"
+      },
+      "boiler_fault_code": {
+        "name": "Kod usterki kotła"
+      },
+      "control_setpoint": {
+        "name": "Nastawa zasilania ({source})"
+      },
+      "master_memberid": {
+        "name": "Termostat: ID producenta ({source})"
+      },
+      "slave_memberid": {
+        "name": "Kocioł: ID producenta ({source})"
+      },
+      "slave_oem_fault": {
+        "name": "Kocioł: kod usterki producenta ({source})"
+      },
+      "cooling_control": {
+        "name": "Sygnał chłodzenia ({source})"
+      },
+      "control_setpoint_2": {
+        "name": "Nastawa zasilania 2 ({source})"
+      },
+      "room_setpoint_ovrd": {
+        "name": "Nadpisanie temperatury pokoju ({source})"
+      },
+      "slave_max_relative_modulation": {
+        "name": "Kocioł: maksymalna modulacja ({source})"
+      },
+      "slave_max_capacity": {
+        "name": "Kocioł: maksymalna moc ({source})"
+      },
+      "slave_min_mod_level": {
+        "name": "Kocioł: minimalna modulacja ({source})"
+      },
+      "room_setpoint": {
+        "name": "Temperatura docelowa pokoju ({source})"
+      },
+      "relative_mod_level": {
+        "name": "Modulacja ({source})"
+      },
+      "ch_water_pressure": {
+        "name": "Ciśnienie wody w instalacji ({source})"
+      },
+      "dhw_flow_rate": {
+        "name": "Przepływ ciepłej wody ({source})"
+      },
+      "room_setpoint_2": {
+        "name": "Temperatura docelowa pokoju 2 ({source})"
+      },
+      "room_temp": {
+        "name": "Temperatura pokoju ({source})"
+      },
+      "ch_water_temp": {
+        "name": "Temperatura zasilania ({source})"
+      },
+      "dhw_temp": {
+        "name": "Temperatura ciepłej wody ({source})"
+      },
+      "outside_temp": {
+        "name": "Temperatura zewnętrzna ({source})"
+      },
+      "return_water_temp": {
+        "name": "Temperatura powrotu ({source})"
+      },
+      "solar_storage_temp": {
+        "name": "Temperatura zasobnika solarnego ({source})"
+      },
+      "solar_coll_temp": {
+        "name": "Temperatura kolektora słonecznego ({source})"
+      },
+      "ch_water_temp_2": {
+        "name": "Temperatura zasilania 2 ({source})"
+      },
+      "dhw_temp_2": {
+        "name": "Temperatura ciepłej wody 2 ({source})"
+      },
+      "exhaust_temp": {
+        "name": "Temperatura spalin ({source})"
+      },
+      "boiler_fan_speed_setpoint": {
+        "name": "Zadana prędkość wentylatora ({source})"
+      },
+      "boiler_fan_speed": {
+        "name": "Prędkość wentylatora ({source})"
+      },
+      "opentherm_ids": {
+        "name": "Identyfikatory OpenTherm"
+      },
+      "heat_exchanger_temp": {
+        "name": "Temperatura wymiennika ({source})"
+      },
+      "slave_dhw_max_setp": {
+        "name": "Maksymalna nastawa ciepłej wody ({source})"
+      },
+      "slave_dhw_min_setp": {
+        "name": "Minimalna nastawa ciepłej wody ({source})"
+      },
+      "slave_ch_max_setp": {
+        "name": "Kocioł: maksymalna nastawa ogrzewania ({source})"
+      },
+      "slave_ch_min_setp": {
+        "name": "Kocioł: minimalna nastawa ogrzewania ({source})"
+      },
+      "max_ch_setpoint": {
+        "name": "Maksymalna nastawa ogrzewania ({source})"
+      },
+      "oem_diag": {
+        "name": "Kod diagnostyczny producenta ({source})"
+      },
+      "burner_starts": {
+        "name": "Starty palnika ({source})"
+      },
+      "ch_pump_starts": {
+        "name": "Starty pompy ogrzewania ({source})"
+      },
+      "dhw_pump_starts": {
+        "name": "Starty pompy ciepłej wody ({source})"
+      },
+      "dhw_burner_starts": {
+        "name": "Starty palnika na ciepłą wodę ({source})"
+      },
+      "burner_hours": {
+        "name": "Godziny pracy palnika ({source})"
+      },
+      "ch_pump_hours": {
+        "name": "Godziny pracy pompy ogrzewania ({source})"
+      },
+      "dhw_pump_hours": {
+        "name": "Godziny pracy pompy ciepłej wody ({source})"
+      },
+      "dhw_burner_hours": {
+        "name": "Godziny palnika na ciepłą wodę ({source})"
+      },
+      "master_ot_version": {
+        "name": "Termostat: wersja OpenTherm ({source})"
+      },
+      "slave_ot_version": {
+        "name": "Kocioł: wersja OpenTherm ({source})"
+      },
+      "master_product_type": {
+        "name": "Termostat: typ produktu ({source})"
+      },
+      "master_product_version": {
+        "name": "Termostat: wersja produktu ({source})"
+      },
+      "slave_product_type": {
+        "name": "Kocioł: typ produktu ({source})"
+      },
+      "slave_product_version": {
+        "name": "Kocioł: wersja produktu ({source})"
+      },
+      "otgw_mode": {
+        "name": "Bramka: tryb (gateway/monitor)"
+      },
+      "otgw_dhw_ovrd": {
+        "name": "Bramka: nadpisanie ciepłej wody"
+      },
+      "otgw_about": {
+        "name": "Bramka: wersja oprogramowania"
+      },
+      "otgw_build": {
+        "name": "Bramka: kompilacja oprogramowania"
+      },
+      "otgw_setback_temp": {
+        "name": "Bramka: temperatura obniżona"
+      },
+      "otgw_setpoint_ovrd_mode": {
+        "name": "Bramka: tryb nadpisania temperatury pokoju"
+      },
+      "otgw_smart_pwr": {
+        "name": "Bramka: tryb smart power"
+      },
+      "otgw_thermostat_detect": {
+        "name": "Bramka: wykrywanie termostatu"
+      },
+      "otgw_vref": {
+        "name": "Bramka: napięcie odniesienia"
+      },
+      "estimated_water_flow": {
+        "name": "Szacowany przepływ wody"
+      },
+      "flame_starts_last_hour": {
+        "name": "Zapłony w ostatniej godzinie"
+      },
+      "total_starts": {
+        "name": "Starty palnika"
+      },
+      "total_burn_hours": {
+        "name": "Godziny pracy palnika"
+      },
+      "total_heating_kwh": {
+        "name": "Ciepło na ogrzewanie"
+      },
+      "total_hot_water_kwh": {
+        "name": "Ciepło na ciepłą wodę"
+      },
+      "total_gas_m3": {
+        "name": "Szacowane zużycie gazu"
+      },
+      "total_degree_days": {
+        "name": "Stopniodni grzania"
+      },
+      "hot_water_cooling": {
+        "name": "Wychładzanie zasobnika przez ogrzewanie"
+      },
+      "open_loops": {
+        "name": "Otwarte pętle"
+      },
+      "loop_balance": {
+        "name": "Pętle do wyregulowania"
+      },
+      "total_gas_cost": {
+        "name": "Szacowany koszt gazu"
+      },
+      "boiler_efficiency": {
+        "name": "Szacowana sprawność kotła"
+      },
+      "heat_need": {
+        "name": "Zapotrzebowanie na ciepło"
+      },
+      "heat_loss": {
+        "name": "Straty ciepła domu"
+      },
+      "total_hot_water_starts": {
+        "name": "Starty palnika na c.w.u."
+      },
+      "total_hot_water_burn_hours": {
+        "name": "Godziny palnika na c.w.u."
+      },
+      "total_heating_mode_starts": {
+        "name": "Włączenia trybu c.o."
+      },
+      "total_heating_mode_hours": {
+        "name": "Godziny w trybie c.o."
+      },
+      "total_hot_water_mode_starts": {
+        "name": "Włączenia trybu c.w.u."
+      },
+      "total_hot_water_mode_hours": {
+        "name": "Godziny w trybie c.w.u."
+      },
+      "daily_summary": {
+        "name": "Wczorajszy bilans"
+      }
+    },
+    "button": {
+      "scan_opentherm_ids": {
+        "name": "Skanuj identyfikatory OpenTherm"
+      },
+      "calibrate_overshoot_protection": {
+        "name": "Kalibruj ochronę przed przegrzaniem"
+      },
+      "service_report": {
+        "name": "Raport dla serwisu"
+      }
+    }
+  },
+  "exceptions": {
+    "esphome_device_not_found": {
+      "message": "Urządzenie ESPHome {device_id} nie jest urządzeniem głównym w rejestrze urządzeń."
+    },
+    "mqtt_unavailable": {
+      "message": "MQTT jest niedostępne."
+    },
+    "serial_connect_failed": {
+      "message": "Nie można połączyć się z bramką {port}: {error}"
+    },
+    "unsupported_preset_mode": {
+      "message": "Tryb {preset_mode} nie jest obsługiwany. Wybierz jeden z: {preset_modes}."
+    },
+    "loop_measurement_running": {
+      "message": "Pomiar pętli już trwa."
+    },
+    "loop_measurement_unavailable": {
+      "message": "Pomiar pętli wymaga termostatów pokojowych, kotła przyjmującego nastawę i termostatu w trybie grzania."
+    }
+  },
+  "issues": {
+    "setup_failed": {
+      "title": "{title} nie steruje kotłem",
+      "description": "Uruchomienie {title} się nie udało i Home Assistant próbuje ponownie: {error}\n\nW tym czasie kotłem steruje termostat do niego podłączony."
+    },
+    "low_water_pressure": {
+      "title": "{title}: niskie ciśnienie wody",
+      "description": "Ciśnienie w instalacji wynosi {pressure} bar. Uzupełnij wodę do około 1,2–1,5 bar (na zimno), a jeśli ciśnienie dalej spada, sprawdź szczelność i naczynie wzbiorcze. Komunikat zniknie sam powyżej 0,9 bar."
+    },
+    "boiler_fault": {
+      "title": "{title}: kocioł zgłasza usterkę",
+      "description": "Kocioł zgłasza usterkę (kod producenta {code}). Sprawdź wyświetlacz kotła i instrukcję. Komunikat zniknie sam, gdy kocioł przestanie ją zgłaszać."
+    },
+    "frequent_flame_loss": {
+      "title": "{title}: kocioł często traci płomień",
+      "description": "W ostatniej dobie {count} paleń na ogrzewanie w {title} straciło płomień i kocioł musiał zapalić się ponownie. Kilka to normalne; tyle zwykle oznacza zużytą lub przesuniętą elektrodę jonizacyjną, spaliny zasysane z powrotem (wiatr, nieszczelny przewód), niskie ciśnienie gazu w godzinach szczytu albo palnik do regulacji. Wezwij serwis. Komunikat zniknie sam, gdy płomień przestanie gasnąć."
+    },
+    "cylinder_cools_in_heating": {
+      "title": "{title}: ogrzewanie wychładza zasobnik",
+      "description": "Bez poboru ciepłej wody zasobnik w {title} traci około {drop} K w pierwszych minutach palenia na ogrzewanie (mediana z ostatnich paleń). Woda grzewcza prawdopodobnie dostaje się do wężownicy zasobnika przy starcie ogrzewania: zawór trójdrogowy może nie domykać się albo przełączać nieczysto. Każdy taki spadek przyspiesza następne dogrzanie zasobnika. Zgłoś to przy przeglądzie; komunikat zniknie sam, gdy spadek będzie mniejszy niż 1 K."
+    },
+    "heat_exchanger_fouling": {
+      "title": "{title}: wymiennik może wymagać czyszczenia",
+      "description": "W ustalonych paleniach na ogrzewanie spaliny były w ostatniej dobie o około {gap} K cieplejsze od wody powrotnej. W czystym kotle kondensacyjnym różnica to kilka kelwinów, więc wymiennik albo palnik może wymagać serwisu."
+    },
+    "pressure_falling": {
+      "title": "{title}: ciśnienie wody ciągle spada",
+      "description": "Ciśnienie w {title} spadało w ostatnich dniach o {per_week} bar na tydzień, do {pressure} bar. Poszukaj wycieku lub sprawdź naczynie wzbiorcze, zanim kocioł się zablokuje."
+    },
+    "screed_overheat": {
+      "title": "{title}: za gorąca woda dla podłogi",
+      "description": "{title} przez kilka minut wysyłał do podłogi {flow} °C, powyżej limitu {limit} °C. Sprawdź maksymalną temperaturę ogrzewania w kotle."
+    },
+    "low_water_flow": {
+      "title": "{title}: za mały przepływ wody",
+      "description": "Zasilanie w {title} było w ustalonych paleniach o {spread} K cieplejsze od powrotu. Płynie za mało wody: sprawdź pętle, filtr i czy instalacja nie jest zapowietrzona."
+    },
+    "boiler_service_due": {
+      "title": "{title}: czas na przegląd kotła",
+      "description": "Przegląd {title} był zaplanowany na {due}."
+    },
+    "gas_use_increased": {
+      "title": "{title}: wzrosło zużycie gazu",
+      "description": "{title} zużył w zeszłym tygodniu o {percent} % więcej gazu na stopniodzień niż w poprzednich tygodniach. Sprawdź, czy nie jest otwarte okno, zamknięta pętla albo czy kocioł działa prawidłowo."
+    },
+    "mould_risk": {
+      "title": "{title}: ryzyko pleśni w {rooms}",
+      "description": "W ostatniej dobie powietrze przy najzimniejszych powierzchniach w {rooms} (narożniki ścian zewnętrznych, ościeża okien) miało średnio około {humidity} % wilgotności względnej. Pleśń rośnie od około 80 %. Wilgotność w pomieszczeniach jest wysoka jak na temperaturę na zewnątrz: wietrz częściej lub dłużej, używaj wentylatorów w łazience i kuchni, susz pranie poza mieszkaniem i odsuń meble kilka centymetrów od ścian zewnętrznych. Komunikat zniknie sam, gdy średnia dobowa spadnie poniżej 75 %."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+measure_loops:
+  target:
+    entity:
+      domain: climate
+      integration: "smart_heat_budget"

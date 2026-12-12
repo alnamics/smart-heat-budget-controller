@@ -700,6 +700,11 @@ class HeatBudget:
         return "floor_area" if self._default_free_heat > 0 else "none"
 
     @property
+    def need(self) -> float:
+        """Heat the house needs now, in kW."""
+        return self._need
+
+    @property
     def solar_gain(self) -> float:
         """Heat gained in full sun in kW."""
         return self._solar_learner.theta[0]
