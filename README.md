@@ -3,8 +3,8 @@
 🇵🇱 [Polska wersja](README.pl.md)
 
 > [!WARNING]
-> Work in progress. The learning and monitoring modules are in place; the thermostat, the
-> boiler connections and the settings follow. Until then the integration loads without doing
+> Work in progress. The learning and monitoring modules and the boiler connections are in
+> place; the thermostat and the settings follow. Until then the integration loads without doing
 > anything. Keep your current thermostat in control.
 
 A Home Assistant integration for **underfloor heating with a gas boiler whose lowest power is
@@ -28,12 +28,18 @@ developed on a De Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenT
 
 ## Plan
 
-1. **Learning and monitoring modules with their tests** (this version).
-2. Boiler connections: OpenTherm Gateway over serial/network and MQTT, ESPHome, EMS-ESP, an
-   on/off switch.
+1. Learning and monitoring modules with their tests (0.1).
+2. **Boiler connections** (0.2): OpenTherm Gateway over serial/network and MQTT, ESPHome,
+   EMS-ESP, an on/off switch; flame tracking and the boiler state; the minimum setpoint
+   calibration; the manufacturers; a learn-only mode that sends the boiler nothing.
 3. The thermostat: one control path through the heat budget, with a fallback to modulation on
    the coldest days; a learn-only mode to run next to an existing thermostat first.
 4. Settings, room loops, schedules, presence, windows, hot water, repair issues; documentation.
+
+## Field report
+
+What the boiler, the floor and the heat budget showed during development is in the
+[field report of the SAT MPX fork](docs/sat-mpx/README.md).
 
 ## Origin and licence
 

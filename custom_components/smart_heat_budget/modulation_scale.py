@@ -5,8 +5,8 @@ minimum and maximum power, so 0 % is the minimum. Many boilers report a share of
 power instead, and read for example 16 % at their minimum. Taking such a reading as a share of
 the range would nearly double the power at the minimum.
 
-Two things tell what the boiler reads at minimum power. While SAT caps the modulation at its
-minimum the burner runs at its lowest power, so the reading in those burns is it. And a boiler
+Two things tell what the boiler reads at minimum power. While the controller caps the modulation at
+its minimum the burner runs at its lowest power, so the reading in those burns is it. And a boiler
 whose lowest reading over many burns is its own reported minimum modulation level, never less,
 reports a share of the maximum. Readings are rescaled from there: that reading is 0, and 100 % is
 the maximum power.
@@ -65,7 +65,7 @@ class ModulationScale:
         self._lowest_samples += 1
 
     def observe_minimum(self, reading: float, minimum_level: float | None) -> None:
-        """Feed a reading from a settled burn that SAT capped at minimum modulation."""
+        """Feed a reading from a settled burn that the controller capped at minimum modulation."""
         limit = (
             MAXIMUM_PLAUSIBLE_MINIMUM if minimum_level is None else minimum_level + CAP_TOLERANCE
         )

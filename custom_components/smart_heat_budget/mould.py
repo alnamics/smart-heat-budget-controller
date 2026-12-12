@@ -1,9 +1,9 @@
 """Mould risk at the coldest surfaces of the rooms, from their temperature and humidity.
 
-An outside wall corner or a window reveal is colder than the room around it. EN ISO 13788 rates
-such a spot by its temperature factor fRsi = (Tsi - Te) / (Ti - Te), and Polish building rules ask
-for at least 0.72 since 2021. Mould grows where the air at a surface stays at about 80 % relative
-humidity or more, so SAT works out the humidity at a surface with that factor and warns when its
+An outside wall corner or a window reveal is colder than the room around it. EN ISO 13788 rates such
+a spot by its temperature factor fRsi = (Tsi - Te) / (Ti - Te), and Polish building rules ask for at
+least 0.72 since 2021. Mould grows where the air at a surface stays at about 80 % relative humidity
+or more, so the controller works out the humidity at a surface with that factor and warns when its
 daily mean reaches 80 % in a room. The humidity a room thermostat reports and its temperature give
 the water vapour in the room; the outside temperature gives how cold the corner gets.
 """

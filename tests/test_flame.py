@@ -1,0 +1,806 @@
+"""Tests for the flame cycle statistics."""
+
+import logging
+from datetime import timedelta
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from pytest_homeassistant.common import async_fire_time_changed
+
+from custom_components.smart_heat_budget.boiler import BoilerState
+from custom_components.smart_heat_budget.const import BlockStatus, BoilerStatus, FlameStatus
+from custom_components.smart_heat_budget.flame import BlockState, Flame
+
+if TYPE_CHECKING:
+    from freezegun.api import FrozenDateTimeFactory
+    from homeassistant.core import HomeAssistant
+
+BLOCK_ON = BlockState(status=BlockStatus.ON, on_seconds=900)
+BLOCK_OFF = BlockState(status=BlockStatus.OFF, on_seconds=900)
+
+
+def boiler_state(
+    flame_active: bool,
+    demand: bool = True,
+    hot_water: bool = False,
+    setpoint: float = 50.0,
+    flow: float = 50.0,
+    status: BoilerStatus | None = None,
+) -> BoilerState:
+    if status is None:
+        if hot_water:
+            status = BoilerStatus.HOT_WATER
+        elif not demand:
+            status = BoilerStatus.IDLE
+        else:
+            status = BoilerStatus.AT_SETPOINT if flame_active else BoilerStatus.WAITING_FOR_FLAME
+
+    return BoilerState(
+        is_active=demand,
+        is_inactive=not demand,
+        status=status,
+        flame_active=flame_active,
+        hot_water_active=hot_water,
+        setpoint=setpoint,
+        flow_temperature=flow,
+        return_temperature=40.0,
+        relative_modulation_level=30.0,
+    )
+
+
+def run_cycle(flame: Flame, freezer: FrozenDateTimeFactory, on_seconds: int) -> None:
+    flame.update(boiler_state(True))
+    for _ in range(on_seconds // 10):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(True))
+
+    flame.update(boiler_state(False))
+    freezer.tick(timedelta(seconds=600))
+    flame.update(boiler_state(False))
+
+
+def test_average_on_time_uses_completed_cycles(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame(smoothing_alpha=0.5)
+
+    run_cycle(flame, freezer, 300)
+    assert flame.average_on_time_seconds == 300.0
+
+    run_cycle(flame, freezer, 100)
+    assert flame.average_on_time_seconds == 200.0
+
+
+def idle(flame: Flame, freezer: FrozenDateTimeFactory, seconds: int) -> None:
+    for _ in range(seconds // 60):
+        freezer.tick(timedelta(seconds=60))
+        flame.update(boiler_state(False, demand=False))
+
+
+def wait_for_flame(
+    flame: Flame, freezer: FrozenDateTimeFactory, seconds: int, hot_water: bool = False
+) -> None:
+    flame.update(boiler_state(False, hot_water=hot_water))
+    for _ in range(seconds // 10):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(False, hot_water=hot_water))
+
+
+@pytest.mark.parametrize(
+    ("cycles", "hot_water"),
+    [(1, False), (3, False), (3, True)],
+    ids=["thin_history", "full_history", "hot_water"],
+)
+def test_demand_after_a_long_idle_is_not_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int, hot_water: bool
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    idle(flame, freezer, 3600)
+    wait_for_flame(flame, freezer, 20, hot_water=hot_water)
+
+    assert flame.health_status != FlameStatus.STUCK_OFF
+
+
+@pytest.mark.parametrize("cycles", [1, 3], ids=["thin_history", "full_history"])
+def test_demand_without_flame_is_stuck_off(freezer: FrozenDateTimeFactory, cycles: int) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    idle(flame, freezer, 3600)
+    wait_for_flame(flame, freezer, 360)
+
+    assert flame.health_status == FlameStatus.STUCK_OFF
+
+
+@pytest.mark.parametrize("cycles", [0, 3], ids=["thin_history", "full_history"])
+def test_a_flame_without_demand_is_stuck_on_from_the_end_of_demand(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    flame.update(boiler_state(True, hot_water=True))
+    for _ in range(81):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(True, hot_water=True))
+
+    freezer.tick(timedelta(seconds=10))
+    flame.update(boiler_state(True, demand=False))
+    assert flame.health_status == FlameStatus.IDLE_OK
+
+    freezer.tick(timedelta(seconds=130))
+    flame.update(boiler_state(True, demand=False))
+    assert flame.health_status == FlameStatus.STUCK_ON
+
+
+@pytest.mark.parametrize("cycles", [0, 3], ids=["thin_history", "full_history"])
+def test_a_burn_without_demand_after_a_long_burn_is_not_stuck_on_at_ignition(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+    run_cycle(flame, freezer, 900)
+    idle(flame, freezer, 600)
+
+    flame.update(boiler_state(True, demand=False))
+
+    assert flame.health_status == FlameStatus.IDLE_OK
+
+
+@pytest.mark.parametrize("cycles", [0, 3], ids=["thin_history", "full_history"])
+def test_a_boiler_waiting_to_relight_after_a_burn_is_not_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    """Replay a Remeha relight that keeps the CH mode bit on while it waits.
+
+    The flame went out at 04:38:10, the flow dropped below the setpoint at 04:41:33 and the
+    burner lit again at 04:44:13.
+    """
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    flame.update(boiler_state(True, setpoint=45.0, flow=52.7))
+    for _ in range(20):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(
+            boiler_state(False, setpoint=45.0, flow=48.0, status=BoilerStatus.ANTI_CYCLING)
+        )
+        assert flame.health_status != FlameStatus.STUCK_OFF
+
+    for _ in range(16):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(False, setpoint=45.0, flow=41.0))
+        assert flame.health_status != FlameStatus.STUCK_OFF
+
+    flame.update(boiler_state(True, setpoint=45.0, flow=39.7))
+    assert flame.health_status != FlameStatus.STUCK_OFF
+
+
+@pytest.mark.parametrize("cycles", [0, 3], ids=["thin_history", "full_history"])
+def test_a_burner_that_never_lights_across_short_block_phases_is_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    for _ in range(4):
+        # The boiler reports the OFF phase setpoint until the new one is echoed back
+        flame.update(boiler_state(False, status=BoilerStatus.IDLE), block_state=BLOCK_ON)
+        for _ in range(13):
+            freezer.tick(timedelta(seconds=10))
+            flame.update(boiler_state(False), block_state=BLOCK_ON)
+        for _ in range(12):
+            freezer.tick(timedelta(seconds=10))
+            flame.update(boiler_state(False, demand=False), block_state=BLOCK_OFF)
+
+    flame.update(boiler_state(False), block_state=BLOCK_ON)
+
+    assert flame.health_status == FlameStatus.STUCK_OFF
+
+
+def test_stuck_off_clears_when_the_flame_lights(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    run_cycle(flame, freezer, 300)
+    wait_for_flame(flame, freezer, 360)
+    assert flame.health_status == FlameStatus.STUCK_OFF
+
+    flame.update(boiler_state(True))
+
+    assert flame.health_status != FlameStatus.STUCK_OFF
+
+
+def run_block_cycle(
+    flame: Flame,
+    freezer: FrozenDateTimeFactory,
+    on_seconds: int,
+    block_on: BlockState = BLOCK_ON,
+    cut: bool = False,
+) -> None:
+    flame.update(boiler_state(True), block_on)
+    for _ in range(on_seconds // 10):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(True), block_on)
+
+    if not cut:
+        flame.update(boiler_state(True), BLOCK_OFF)
+
+    flame.update(boiler_state(False), BLOCK_OFF if not cut else block_on)
+    freezer.tick(timedelta(seconds=300))
+    flame.update(boiler_state(False, demand=False), BLOCK_OFF)
+
+
+def start_block_burn(flame: Flame) -> None:
+    flame.update(boiler_state(False), BLOCK_ON)
+    flame.update(boiler_state(True), BLOCK_ON)
+
+
+def test_older_cut_burns_do_not_flag_full_block_burns(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    for _ in range(3):
+        run_block_cycle(flame, freezer, 30, cut=True)
+    for _ in range(2):
+        run_block_cycle(flame, freezer, 900)
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.HEALTHY
+
+
+def test_burns_the_boiler_cuts_short_are_block_short(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+    run_block_cycle(flame, freezer, 30, cut=True)
+    run_block_cycle(flame, freezer, 30, cut=True)
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.BLOCK_SHORT
+
+
+def test_a_burn_block_ends_early_is_not_cut_short(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    for _ in range(3):
+        run_block_cycle(flame, freezer, 200)
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.HEALTHY
+
+
+def test_full_duty_burns_the_boiler_ends_early_are_block_short(
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    flame = Flame()
+    full = BlockState(enabled=True, status=BlockStatus.ON, duty_cycle=(1800, 0))
+    run_block_cycle(flame, freezer, 1800, block_on=full, cut=True)
+    for _ in range(2):
+        run_block_cycle(flame, freezer, 30, block_on=full, cut=True)
+
+    flame.update(boiler_state(False), full)
+    flame.update(boiler_state(True), full)
+
+    assert flame.health_status == FlameStatus.BLOCK_SHORT
+
+
+def test_hot_water_burns_during_block_are_not_cut_short(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+
+    with caplog.at_level(logging.WARNING):
+        for _ in range(2):
+            flame.update(boiler_state(False, hot_water=True, setpoint=40.0, flow=40.0), BLOCK_ON)
+            flame.update(boiler_state(True, hot_water=True, setpoint=40.0, flow=60.0), BLOCK_ON)
+            freezer.tick(timedelta(seconds=120))
+            flame.update(boiler_state(False, hot_water=True, setpoint=40.0, flow=55.0), BLOCK_ON)
+            freezer.tick(timedelta(seconds=60))
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.HEALTHY
+    assert "overshoot protection" not in caplog.text
+
+
+def test_a_heating_burn_the_boiler_ends_for_hot_water_is_not_cut_short(
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+
+    for _ in range(2):
+        # The heating burn stops after 20 s because the cylinder needs a reheat
+        flame.update(boiler_state(False, setpoint=40.0, flow=35.0), BLOCK_ON)
+        flame.update(boiler_state(True, setpoint=40.0, flow=35.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=20))
+        flame.update(boiler_state(False, setpoint=40.0, flow=36.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=30))
+        flame.update(boiler_state(False, hot_water=True, setpoint=40.0, flow=36.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=300))
+
+    assert flame.cut_short_burn_ends == ()
+    start_block_burn(flame)
+    assert flame.health_status == FlameStatus.HEALTHY
+
+
+def test_a_spike_before_a_cylinder_reheat_does_not_warn(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+
+    with caplog.at_level(logging.WARNING):
+        flame.update(boiler_state(False, setpoint=40.0, flow=35.0), BLOCK_ON)
+        for flow in (35.0, 41.0, 46.5, 44.0):
+            flame.update(boiler_state(True, setpoint=40.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=3))
+        flame.update(boiler_state(False, setpoint=40.0, flow=43.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=30))
+        flame.update(boiler_state(False, hot_water=True, setpoint=40.0, flow=43.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=300))
+        flame.update(boiler_state(False, setpoint=40.0, flow=40.0), BLOCK_OFF)
+
+    assert "overshoot protection" not in caplog.text
+    assert flame.last_cut_short_peak_flow is None
+
+
+def test_a_stale_block_state_does_not_judge_burns(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+    flame.update(boiler_state(False), BLOCK_ON)
+    freezer.tick(timedelta(minutes=5))
+
+    with caplog.at_level(logging.WARNING):
+        for _ in range(2):
+            flame.update(boiler_state(True, setpoint=40.0, flow=50.0))
+            freezer.tick(timedelta(seconds=30))
+            flame.update(boiler_state(False, setpoint=40.0, flow=45.0))
+            freezer.tick(timedelta(minutes=5))
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.HEALTHY
+    assert "overshoot protection" not in caplog.text
+
+
+def test_cut_burns_older_than_four_hours_are_forgotten(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    for _ in range(2):
+        run_block_cycle(flame, freezer, 30, cut=True)
+
+    freezer.tick(timedelta(hours=5))
+    for _ in range(3):
+        run_cycle(flame, freezer, 300)
+
+    start_block_burn(flame)
+
+    assert flame.health_status == FlameStatus.HEALTHY
+
+
+def ignition_spike(flame: Flame, freezer: FrozenDateTimeFactory, pwm_off_first: bool) -> None:
+    flame.update(boiler_state(False, setpoint=40.0, flow=35.0), BLOCK_ON)
+    for flow in (35.0, 41.0, 46.5, 44.0):
+        flame.update(boiler_state(True, setpoint=40.0, flow=flow), BLOCK_ON)
+        freezer.tick(timedelta(seconds=10))
+
+    flame.update(
+        boiler_state(False, setpoint=40.0, flow=43.0), BLOCK_OFF if pwm_off_first else BLOCK_ON
+    )
+    # No hot water demand follows, so the boiler cut the burn out
+    freezer.tick(timedelta(seconds=310))
+    flame.update(boiler_state(False, setpoint=40.0, flow=40.0), BLOCK_OFF)
+
+
+@pytest.mark.parametrize("pwm_off_first", [False, True], ids=["boiler_cut", "pwm_ended"])
+def test_an_ignition_spike_warns_only_when_the_boiler_cuts_the_burn(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture, pwm_off_first: bool
+) -> None:
+    flame = Flame()
+
+    with caplog.at_level(logging.WARNING):
+        ignition_spike(flame, freezer, pwm_off_first=pwm_off_first)
+
+    if pwm_off_first:
+        assert "overshoot protection" not in caplog.text
+        assert flame.last_cut_short_peak_flow is None
+    else:
+        assert "raise the overshoot protection value" in caplog.text
+        assert (flame.last_cut_short_peak_flow, flame.last_cut_short_setpoint) == (46.5, 40.0)
+
+
+def test_a_burn_the_boiler_ends_after_the_ignition_spike_settled_does_not_warn(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+
+    with caplog.at_level(logging.WARNING):
+        flame.update(boiler_state(False, setpoint=45.0, flow=38.2), BLOCK_ON)
+        for flow in (43.5, 49.7, 43.4, 42.6, 42.2):
+            flame.update(boiler_state(True, setpoint=45.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=50))
+        flame.update(boiler_state(False, setpoint=45.0, flow=42.2), BLOCK_ON)
+
+    assert "overshoot protection" not in caplog.text
+    assert flame.last_cut_short_peak_flow is None
+
+
+def test_a_cut_out_seen_with_the_flow_after_it_still_warns(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+
+    with caplog.at_level(logging.WARNING):
+        flame.update(boiler_state(False, setpoint=40.0, flow=34.5), BLOCK_ON)
+        for flow in (40.8, 44.0, 44.8, 45.5, 46.3, 46.1, 44.1):
+            flame.update(boiler_state(True, setpoint=40.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=5))
+        flame.update(boiler_state(False, setpoint=40.0, flow=38.4), BLOCK_ON)
+        freezer.tick(timedelta(seconds=310))
+        flame.update(boiler_state(False, setpoint=40.0, flow=36.0), BLOCK_OFF)
+
+    assert "raise the overshoot protection value" in caplog.text
+    assert (flame.last_cut_short_peak_flow, flame.last_cut_short_setpoint) == (46.3, 40.0)
+
+
+def test_a_hot_water_request_that_ends_before_the_flame_is_seen_is_a_hot_water_burn(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    run_cycle(flame, freezer, 300)
+
+    with caplog.at_level(logging.WARNING):
+        flame.update(boiler_state(False, hot_water=True, setpoint=10.0, flow=38.1))
+        freezer.tick(timedelta(seconds=6))
+        for flow in (44.4, 48.1, 52.7, 56.4, 60.5, 63.5, 66.1):
+            flame.update(boiler_state(True, setpoint=45.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=5))
+        flame.update(boiler_state(False, setpoint=45.0, flow=66.8), BLOCK_ON)
+
+    assert "overshoot protection" not in caplog.text
+    assert (flame.sample_count_4h, flame.last_cycle_duration_seconds) == (1, 300.0)
+
+
+def test_a_burn_far_above_its_setpoint_is_an_unflagged_hot_water_burn(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    run_cycle(flame, freezer, 300)
+
+    with caplog.at_level(logging.WARNING):
+        flame.update(boiler_state(False, setpoint=45.0, flow=42.0), BLOCK_ON)
+        for flow in (49.1, 52.9, 57.5, 61.7, 65.4, 67.6):
+            flame.update(boiler_state(True, setpoint=45.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=5))
+        flame.update(boiler_state(False, setpoint=45.0, flow=67.3), BLOCK_ON)
+
+    assert "overshoot protection" not in caplog.text
+    assert (flame.sample_count_4h, flame.cut_short_burn_ends) == (1, ())
+
+
+@pytest.mark.parametrize(
+    "readings",
+    [
+        ((45.0, 35.0), (45.0, 48.0), (45.0, 48.0), (10.0, 48.0)),
+        ((30.0, 30.0), (45.0, 40.0), (45.0, 52.0), (45.0, 50.0)),
+        ((45.0, 65.0), (45.0, 65.3), (45.0, 55.0), (45.0, 48.0)),
+    ],
+    ids=[
+        "setpoint_dropped_before_the_flame",
+        "setpoint_raised_during_the_burn",
+        "ignited_on_a_hot_exchanger",
+    ],
+)
+def test_a_heating_burn_stays_in_the_cycle_statistics(
+    freezer: FrozenDateTimeFactory, readings: tuple[tuple[float, float], ...]
+) -> None:
+    flame = Flame()
+
+    flame.update(boiler_state(False, setpoint=45.0, flow=40.0), BLOCK_ON)
+    for setpoint, flow in readings:
+        flame.update(boiler_state(True, setpoint=setpoint, flow=flow), BLOCK_ON)
+        freezer.tick(timedelta(seconds=300))
+    flame.update(boiler_state(False, setpoint=10.0, flow=47.0), BLOCK_OFF)
+
+    assert flame.sample_count_4h == 1
+
+
+def test_a_burn_lit_above_the_cut_out_is_not_cut_short(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    flame.update(boiler_state(False, setpoint=45.0, flow=64.0), BLOCK_ON)
+
+    with caplog.at_level(logging.WARNING):
+        for flow in (64.0, 64.6):
+            flame.update(boiler_state(True, setpoint=45.0, flow=flow), BLOCK_ON)
+            freezer.tick(timedelta(seconds=2))
+        flame.update(boiler_state(False, setpoint=45.0, flow=64.2), BLOCK_ON)
+
+    assert "overshoot protection" not in caplog.text
+    assert flame.last_cut_short_peak_flow is None
+    assert flame.cut_short_burn_ends == ()
+
+
+@pytest.mark.parametrize("cycles", [1, 3], ids=["thin_history", "full_history"])
+@pytest.mark.parametrize(
+    ("off_seconds", "status_is_stuck"), [(60, False), (130, True)], ids=["pause", "stuck"]
+)
+def test_a_flame_pause_during_hot_water_is_not_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int, off_seconds: int, status_is_stuck: bool
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    flame.update(boiler_state(True, hot_water=True))
+    freezer.tick(timedelta(seconds=30))
+    flame.update(boiler_state(False, hot_water=True))
+    freezer.tick(timedelta(seconds=off_seconds))
+    flame.update(boiler_state(False, hot_water=True))
+
+    assert (flame.health_status == FlameStatus.STUCK_OFF) is status_is_stuck
+
+
+def test_a_heating_burn_right_after_a_hot_water_burn_is_judged_as_heating(
+    freezer: FrozenDateTimeFactory, caplog: pytest.LogCaptureFixture
+) -> None:
+    flame = Flame()
+    flame.update(boiler_state(True, hot_water=True))
+    freezer.tick(timedelta(seconds=15))
+    flame.update(boiler_state(False, hot_water=True))
+    freezer.tick(timedelta(seconds=20))
+
+    with caplog.at_level(logging.WARNING):
+        ignition_spike(flame, freezer, pwm_off_first=False)
+
+    assert "raise the overshoot protection value" in caplog.text
+
+
+@pytest.mark.parametrize("hot_water_from_ignition", [True, False], ids=["keep_warm", "mid_burn"])
+def test_hot_water_burns_are_left_out_of_the_cycle_statistics(
+    freezer: FrozenDateTimeFactory, hot_water_from_ignition: bool
+) -> None:
+    flame = Flame()
+    run_cycle(flame, freezer, 300)
+
+    flame.update(boiler_state(True, hot_water=hot_water_from_ignition))
+    freezer.tick(timedelta(seconds=15))
+    flame.update(boiler_state(True, hot_water=True))
+    flame.update(boiler_state(False, hot_water=True))
+
+    assert (
+        flame.cycles_last_hour,
+        flame.sample_count_4h,
+        flame.median_on_duration_seconds_4h,
+        flame.average_on_time_seconds,
+        flame.last_cycle_duration_seconds,
+    ) == (1.0, 1, 300.0, 300.0, 300.0)
+
+
+def statistics(flame: Flame) -> tuple[Any, ...]:
+    return (
+        flame.average_on_time_seconds,
+        flame.last_cycle_duration_seconds,
+        flame.sample_count_4h,
+        flame.cycles_last_hour,
+        flame.duty_ratio_last_15m,
+        flame.median_on_duration_seconds_4h,
+        flame.last_cut_short_peak_flow,
+        flame.last_cut_short_setpoint,
+    )
+
+
+async def test_cycle_statistics_survive_a_reload(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    flame = Flame(smoothing_alpha=0.5)
+    await flame.async_initialize(hass, "sat")
+    run_cycle(flame, freezer, 300)
+    run_cycle(flame, freezer, 100)
+    ignition_spike(flame, freezer, pwm_off_first=False)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    restored = Flame(smoothing_alpha=0.5)
+    await restored.async_initialize(hass, "sat")
+
+    assert statistics(restored) == statistics(flame)
+    assert restored.sample_count_4h == 3
+
+    freezer.tick(timedelta(hours=1, minutes=1))
+
+    assert restored.cycles_last_hour == 0
+    assert restored.sample_count_4h == 3
+
+    ignition_spike(restored, freezer, pwm_off_first=False)
+    start_block_burn(restored)
+
+    assert restored.health_status == FlameStatus.BLOCK_SHORT
+
+
+async def test_initializing_again_does_not_count_the_stored_cycles_twice(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    flame = Flame()
+    await flame.async_initialize(hass, "sat")
+    run_cycle(flame, freezer, 300)
+    run_cycle(flame, freezer, 300)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    await flame.async_initialize(hass, "sat")
+
+    assert (flame.cycles_last_hour, flame.sample_count_4h) == (2.0, 2)
+
+
+@pytest.mark.parametrize("cycles", [1, 3], ids=["thin_history", "full_history"])
+def test_a_long_boiler_anti_cycling_wait_is_not_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    flame = Flame(boiler_anti_cycling_seconds=600)
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    idle(flame, freezer, 3600)
+    wait_for_flame(flame, freezer, 600)
+    assert flame.health_status != FlameStatus.STUCK_OFF
+
+    wait_for_flame(flame, freezer, 120)
+    assert flame.health_status == FlameStatus.STUCK_OFF
+
+
+def test_the_stuck_off_timeout_never_drops_below_the_default() -> None:
+    assert Flame(boiler_anti_cycling_seconds=60).STUCK_OFF_SECONDS == Flame.STUCK_OFF_SECONDS
+    assert Flame(boiler_anti_cycling_seconds=600).STUCK_OFF_SECONDS == 660
+    assert Flame().STUCK_OFF_SECONDS == Flame.STUCK_OFF_SECONDS
+
+
+@pytest.mark.parametrize("cycles", [1, 3], ids=["thin_history", "full_history"])
+def test_hot_water_after_a_long_heating_wait_is_not_stuck_off(
+    freezer: FrozenDateTimeFactory, cycles: int
+) -> None:
+    flame = Flame()
+    for _ in range(cycles):
+        run_cycle(flame, freezer, 300)
+
+    # Heating demand without flame while the boiler waits out its anti-cycling time
+    for _ in range(60):
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(False, status=BoilerStatus.ANTI_CYCLING))
+
+    # A tap opens; the burner lights for hot water a few seconds later
+    flame.update(boiler_state(False, hot_water=True))
+    freezer.tick(timedelta(seconds=5))
+    flame.update(boiler_state(False, hot_water=True))
+    assert flame.health_status != FlameStatus.STUCK_OFF
+
+    # A hot water request that never lights is still caught
+    freezer.tick(timedelta(seconds=130))
+    flame.update(boiler_state(False, hot_water=True))
+    assert flame.health_status == FlameStatus.STUCK_OFF
+
+
+def test_a_cylinder_reheat_the_boiler_does_not_flag_is_told_from_the_water(
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+
+    # A heating burn stopped after 23 s, then a reheat that never sets the hot water flag
+    flame.update(boiler_state(False, setpoint=42.0, flow=33.0), BLOCK_ON)
+    for flow in (33.0, 38.0, 44.0, 47.0, 46.0):
+        flame.update(boiler_state(True, setpoint=42.0, flow=flow), BLOCK_ON)
+        freezer.tick(timedelta(seconds=5))
+    flame.update(boiler_state(False, setpoint=42.0, flow=45.0), BLOCK_ON)
+    freezer.tick(timedelta(seconds=140))
+    assert flame.cut_short_burn_ends != ()
+
+    flame.update(boiler_state(True, setpoint=42.0, flow=44.0), BLOCK_ON)
+    for flow in (48.0, 53.0, 58.0, 61.0, 63.0):
+        freezer.tick(timedelta(seconds=5))
+        flame.update(boiler_state(True, setpoint=42.0, flow=flow), BLOCK_ON)
+
+    assert flame.hot_water_burn
+    assert flame.cut_short_burn_ends == ()
+
+
+def test_a_heating_burn_on_a_hot_exchanger_is_heating(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    flame.update(boiler_state(False, setpoint=42.0, flow=58.0), BLOCK_ON)
+    for flow in range(58, 39, -1):
+        flame.update(boiler_state(True, setpoint=42.0, flow=float(flow)), BLOCK_ON)
+        freezer.tick(timedelta(seconds=5))
+        assert not flame.hot_water_burn
+
+
+def test_a_flame_lost_far_below_the_setpoint_is_not_a_cut_out(
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    flame = Flame()
+    run_block_cycle(flame, freezer, 900)
+
+    for _ in range(2):
+        # The flame goes out at 38 °C against a 45 °C setpoint; the boiler relights later
+        flame.update(boiler_state(False, setpoint=45.0, flow=30.0), BLOCK_ON)
+        flame.update(boiler_state(True, setpoint=45.0, flow=30.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=60))
+        flame.update(boiler_state(True, setpoint=45.0, flow=38.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(False, setpoint=45.0, flow=37.0), BLOCK_ON)
+        freezer.tick(timedelta(seconds=23))
+
+    assert flame.cut_short_burn_ends == ()
+    assert len(flame.flame_loss_ends) == 2
+    assert flame.flame_losses_last_day == 2
+    start_block_burn(flame)
+    assert flame.health_status != FlameStatus.BLOCK_SHORT
+
+    freezer.tick(timedelta(days=1, seconds=1))
+    assert flame.flame_losses_last_day == 0
+
+
+def test_a_cut_out_near_the_setpoint_is_still_cut_short(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    flame.update(boiler_state(False, setpoint=45.0, flow=30.0), BLOCK_ON)
+    flame.update(boiler_state(True, setpoint=45.0, flow=30.0), BLOCK_ON)
+    freezer.tick(timedelta(seconds=40))
+    flame.update(boiler_state(True, setpoint=45.0, flow=44.0), BLOCK_ON)
+    flame.update(boiler_state(False, setpoint=45.0, flow=44.0), BLOCK_ON)
+
+    assert len(flame.cut_short_burn_ends) == 1
+    assert flame.flame_loss_ends == ()
+
+
+def test_the_boilers_relight_wait_is_learned(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    assert flame.learned_relight_wait_seconds is None
+
+    for _ in range(4):
+        flame.update(boiler_state(True, setpoint=45.0, flow=35.0))
+        freezer.tick(timedelta(seconds=300))
+        flame.update(boiler_state(True, setpoint=45.0, flow=38.0))
+        # The burn ends and the boiler holds the flame off for 10 minutes despite the demand
+        for _ in range(60):
+            flame.update(boiler_state(False, setpoint=45.0, flow=33.0))
+            freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(True, setpoint=45.0, flow=33.0))
+
+    wait = flame.learned_relight_wait_seconds
+    assert wait is not None
+    assert 590 <= wait <= 620
+
+
+def test_a_relight_without_waiting_tells_nothing(freezer: FrozenDateTimeFactory) -> None:
+    flame = Flame()
+    for _ in range(4):
+        flame.update(boiler_state(True, setpoint=45.0, flow=35.0))
+        freezer.tick(timedelta(seconds=300))
+        flame.update(boiler_state(False, demand=False, setpoint=10.0, flow=33.0))
+        freezer.tick(timedelta(seconds=1800))
+        flame.update(boiler_state(False, setpoint=45.0, flow=30.0))
+        freezer.tick(timedelta(seconds=10))
+        flame.update(boiler_state(True, setpoint=45.0, flow=30.0))
+
+    assert flame.learned_relight_wait_seconds is None
+
+
+@pytest.mark.parametrize(("floor", "hot_water"), [(None, True), (30.0, False)])
+def test_the_hot_water_limit_follows_the_boilers_lowest_setpoint(
+    freezer: FrozenDateTimeFactory, floor: float | None, hot_water: bool
+) -> None:
+    # A boiler raising an off-phase setpoint of 10 °C to its minimum burns up to 37 °C
+    flame = Flame()
+    flame.set_setpoint_floor(floor)
+    flame.update(boiler_state(False, setpoint=10.0, flow=24.0), BLOCK_OFF)
+    for flow in (24.0, 28.0, 32.0, 35.0, 37.0, 37.0):
+        flame.update(boiler_state(True, setpoint=10.0, flow=flow), BLOCK_OFF)
+        freezer.tick(timedelta(seconds=5))
+
+    assert flame.hot_water_burn is hot_water

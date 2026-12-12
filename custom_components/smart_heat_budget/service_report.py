@@ -1,8 +1,8 @@
-"""A report for the service technician: what SAT saw of the boiler, in numbers.
+"""A report for the service technician: what the controller saw of the boiler, in numbers.
 
 The boiler's own fault history and counters often stay on its panel or are not reported over
-OpenTherm at all. The report puts what SAT counted and noticed into one text that can be shown
-or copied at a service visit.
+OpenTherm at all. The report puts what the controller counted and noticed into one text that can be
+shown or copied at a service visit.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ LABELS: dict[str, dict[str, str]] = {
         "title": "Service report",
         "made": "Made on",
         "boiler": "Boiler",
-        "totals": "Counted by SAT",
+        "totals": "Counted by the controller",
         "starts": "Burner starts",
         "hours": "Burner hours",
         "hot_water_starts": "Burner starts for hot water",
@@ -40,7 +40,7 @@ LABELS: dict[str, dict[str, str]] = {
         "no_faults": "No fault codes reported over OpenTherm.",
         "parameters": "Boiler parameters (OpenTherm TSP index: value)",
         "changes": "Parameter changes",
-        "settings": "SAT settings",
+        "settings": "Controller settings",
         "overshoot": "Setpoint of a heat block (overshoot protection value)",
         "maximum": "Maximum flow temperature",
         "unknown": "not known",
@@ -49,7 +49,7 @@ LABELS: dict[str, dict[str, str]] = {
         "title": "Raport dla serwisu",
         "made": "Sporządzono",
         "boiler": "Kocioł",
-        "totals": "Zliczone przez SAT",
+        "totals": "Zliczone przez sterownik",
         "starts": "Starty palnika",
         "hours": "Godziny pracy palnika",
         "hot_water_starts": "Starty palnika na c.w.u.",
@@ -71,7 +71,7 @@ LABELS: dict[str, dict[str, str]] = {
         "no_faults": "Kocioł nie zgłosił kodów usterek przez OpenTherm.",
         "parameters": "Parametry kotła (indeks OpenTherm TSP: wartość)",
         "changes": "Zmiany parametrów",
-        "settings": "Ustawienia SAT",
+        "settings": "Ustawienia sterownika",
         "overshoot": "Nastawa bloku grzania (ochrona przed przegrzaniem)",
         "maximum": "Maksymalna temperatura zasilania",
         "unknown": "nieznane",

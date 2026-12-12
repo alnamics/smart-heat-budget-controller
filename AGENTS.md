@@ -30,6 +30,17 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest and hassfest.
 - `readings.py`: what other entities report (power, rooms, weather, water meter, humidity).
 - `warm_weather.py`, `window_detection.py`, `presence.py`, `hot_water_schedule.py`: extras the
   thermostat will use.
+- `coordinator.py` (`BoilerCoordinator`): the backend contract; `coordinator_factory.py` maps the
+  configured mode to `serial/` (pyotgw), `mqtt/` (OpenTherm Gateway and EMS-ESP), `esphome/`,
+  `switch/` or `fake/` (tests). Backends advertise what they can do through `supports_*`.
+  With the `learn_only` option they read the boiler but send nothing.
+- `boiler.py` (boiler state and status), `flame.py` (burns, cut-outs, flame losses, hidden hot
+  water reheats; `BlockState` is what the heat budget plans), `overshoot_protection.py` (the
+  minimum setpoint calibration, run at the maximum setpoint), `manufacturer.py` and
+  `manufacturers/`, `entity_ids.py` (English entity IDs).
+
+Tests that need the whole integration set up (the MQTT gateway commands, the boiler temperature
+tracker through the climate, entity naming) come back with the thermostat.
 
 Modules other than the entities do not depend on Home Assistant beyond storage and states, and
 have unit tests next to them in `tests/`.

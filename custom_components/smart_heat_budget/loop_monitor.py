@@ -6,9 +6,9 @@
   open/closed pattern of the thermostats (the always-open loops end up in the base flow);
 * from that, a hint per room on whether its rotameter should go down or be opened fully.
 
-While the boiler cuts ignitions out for too little water no loop is told to go down: the water
-it would take away is what the ignitions lack. A cold room whose valve is always open is told to
-open its rotameter fully; whether it already is, SAT cannot see, so that hint is not counted
+While the boiler cuts ignitions out for too little water no loop is told to go down: the water it
+would take away is what the ignitions lack. A cold room whose valve is always open is told to open
+its rotameter fully; whether it already is, the controller cannot see, so that hint is not counted
 among the loops to rebalance.
 """
 

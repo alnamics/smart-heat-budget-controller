@@ -5,10 +5,18 @@
     "@alnamics"
   ],
   "config_flow": false,
+  "dependencies": [
+    "mqtt"
+  ],
   "documentation": "https://github.com/alnamics/smart-heat-budget-controller",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/alnamics/smart-heat-budget-controller/issues",
-  "requirements": [],
-  "version": "0.1.0"
+  "loggers": [
+    "pyotgw"
+  ],
+  "requirements": [
+    "pyotgw>=2.2.3"
+  ],
+  "version": "0.2.0"
 }

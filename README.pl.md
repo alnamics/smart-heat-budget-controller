@@ -3,7 +3,7 @@
 🇬🇧 [English version](README.md)
 
 > [!WARNING]
-> Prace w toku. Moduły nauki i monitoringu są gotowe; termostat, połączenia z kotłem
+> Prace w toku. Moduły nauki i monitoringu oraz połączenia z kotłem są gotowe; termostat
 > i ustawienia dojdą w kolejnych wersjach. Do tego czasu integracja się wczytuje, ale nic nie
 > robi. Sterowanie zostaw obecnemu termostatowi.
 
@@ -29,13 +29,19 @@ Powstał na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTh
 
 ## Plan
 
-1. **Moduły nauki i monitoringu z testami** (ta wersja).
-2. Połączenia z kotłem: OpenTherm Gateway przez port/sieć i MQTT, ESPHome, EMS-ESP,
-   przełącznik wł./wył.
+1. Moduły nauki i monitoringu z testami (0.1).
+2. **Połączenia z kotłem** (0.2): OpenTherm Gateway przez port/sieć i MQTT, ESPHome,
+   EMS-ESP, przełącznik wł./wył.; śledzenie płomienia i stan kotła; kalibracja minimalnej
+   nastawy; producenci; tryb tylko nauki, w którym nic nie jest wysyłane do kotła.
 3. Termostat: jedna ścieżka sterowania przez budżet ciepła, z przejściem na modulację
    w największe mrozy; tryb tylko nauki, żeby najpierw działał obok obecnego termostatu.
 4. Ustawienia, pętle pokojowe, harmonogramy, obecność, okna, ciepła woda, komunikaty
    w Naprawach; dokumentacja.
+
+## Raport z testów
+
+To, co pokazały kocioł, podłoga i budżet ciepła w trakcie prac, opisuje
+[raport z testów forka SAT MPX](docs/sat-mpx/pl/README.md).
 
 ## Pochodzenie i licencja
 
