@@ -15,9 +15,9 @@ from tests.const import DEFAULT_USER_DATA
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
 
-    from custom_components.sat import HeatBudgetConfigEntry
     from homeassistant.core import HomeAssistant
 
+    from custom_components.smart_heat_budget import HeatBudgetConfigEntry
     from custom_components.smart_heat_budget.climate import HeatBudgetClimate
 
 

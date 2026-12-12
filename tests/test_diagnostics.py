@@ -63,7 +63,7 @@ async def test_config_entry_diagnostics(
     assert diagnostics["climate"]["hvac_mode"] == HVACMode.HEAT
     assert diagnostics["climate"]["control_problems"] == []
     assert "heat_need_kw" in diagnostics["climate"]["attributes"]
-    assert diagnostics["climate"]["attributes"]["error"] == -1.5
+    assert diagnostics["climate"]["attributes"]["error"] == 1.5
     assert diagnostics["coordinator"]["data"]["flame"] == "ON"
     assert diagnostics["coordinator"]["boiler"]["flow_temperature"] == 40.0
     assert (

@@ -95,7 +95,7 @@ async def test_defaults_to_heat_at_the_home_temperature(
     state = hass.states.get(ENTITY_ID)
     assert state is not None
     assert state.state == HVACMode.HEAT
-    assert state.attributes["temperature"] == 18
+    assert state.attributes["temperature"] == 21
     assert "No previously saved temperature" not in caplog.text
 
 

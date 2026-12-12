@@ -427,14 +427,15 @@ async def test_restored_max_modulation_does_not_skip_the_command(
     hass_storage[STORAGE_KEY] = {
         "version": 1,
         "key": STORAGE_KEY,
-        "data": {"MaxRelModLevelSetting": "100.00"},
+        "data": {"MaxRelModLevelSetting": "0.00"},
     }
 
     entry = await setup_heating(hass, mqtt_mock)
     value = entry.runtime_data.climate.relative_modulation_value
     await entry.runtime_data.climate.async_control_heating_loop()
 
-    assert value == 100
+    # A pause holds the burner at its minimum
+    assert value == 0
     assert f"MM={value}" in commands(mqtt_mock)
     assert await hass.config_entries.async_unload(entry.entry_id)
 

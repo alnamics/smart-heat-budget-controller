@@ -36,7 +36,7 @@ def climate() -> SimpleNamespace:
 
 def hold(entity: SimpleNamespace) -> bool:
     return HeatBudgetClimate._hold_relight_after_hot_water(
-        cast("HeatBudgetClimate", entity), on_phase=True
+        cast("HeatBudgetClimate", entity), on_block=True
     )
 
 
