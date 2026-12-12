@@ -81,13 +81,27 @@
         "data": {
           "inside_sensor_entity_id": "Inside temperature",
           "outside_sensor_entity_id": "Outside temperature",
-          "humidity_sensor_entity_id": "Inside humidity",
-          "learn_only": "Learn only"
+          "humidity_sensor_entity_id": "Inside humidity"
         },
         "data_description": {
           "outside_sensor_entity_id": "Sensors or weather entities; the first that reports is used.",
-          "humidity_sensor_entity_id": "For the mould risk and the airing advice.",
-          "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control. Recommended for the first days; turn it off under Configure → General."
+          "humidity_sensor_entity_id": "For the mould risk and the airing advice."
+        }
+      },
+      "house": {
+        "title": "House",
+        "description": "What the heat budget starts from. It goes on learning from there.",
+        "data": {
+          "floor_area": "Heated floor area",
+          "initial_heat_loss_coefficient": "Starting heat loss",
+          "initial_heat_capacity": "Starting heat capacity",
+          "learn_only": "Learn only"
+        },
+        "data_description": {
+          "floor_area": "Gives the free heat of people and appliances (6 W per m²) until the electricity is known. 0 leaves it out.",
+          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch.",
+          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss.",
+          "learn_only": "Reads the boiler and learns, but sends it nothing: the boiler's own thermostat keeps control. Turn it off later under Configure → General."
         }
       },
       "rooms": {
@@ -131,6 +145,9 @@
         "data": {
           "manufacturer": "Manufacturer"
         }
+      },
+      "calibrate": {
+        "title": "Calibrating"
       }
     }
   },
@@ -205,7 +222,9 @@
           "heat_budget_forecast_hours": "Forecast horizon",
           "comfort_schedule_entity_id": "Comfort schedule",
           "setback_temperature": "Setback outside the schedule",
-          "warm_weather_shutdown_temperature": "Warm weather shutdown"
+          "warm_weather_shutdown_temperature": "Warm weather shutdown",
+          "initial_heat_loss_coefficient": "Starting heat loss",
+          "initial_heat_capacity": "Starting heat capacity"
         },
         "data_description": {
           "floor_area": "Gives the free heat of people and appliances (6 W per m²) until the electricity below is known. 0 leaves it out.",
@@ -216,21 +235,23 @@
           "heat_budget_forecast_hours": "How far ahead the forecast outdoor temperature counts. A screed floor passes the heat on over hours: 6 to 8 lets the budget heat ahead of a cold night instead of catching up after it.",
           "comfort_schedule_entity_id": "A schedule that is on when the house should be at the target. The recovery starts early enough to be warm on time.",
           "setback_temperature": "How much cooler the house is kept outside the schedule. A screed floor saves little with large setbacks.",
-          "warm_weather_shutdown_temperature": "Heating switches off while the daily mean outside temperature is at or above this, and back on 2 °C below. Hot water keeps working. 0 keeps heating on."
+          "warm_weather_shutdown_temperature": "Heating switches off while the daily mean outside temperature is at or above this, and back on 2 °C below. Hot water keeps working. 0 keeps heating on.",
+          "initial_heat_loss_coefficient": "Heat the house loses per degree between inside and outside, if you know it (e.g. from an earlier controller: 80–90 W/K for a well insulated 90 m² flat). The budget controls with it at once and learns on from it. 0 starts from 120 W/K and learns from scratch.",
+          "initial_heat_capacity": "Heat the house stores per degree, if you know it (a flat with screed floors about 6–12 kWh/K). 0 derives it from the heat loss."
         },
         "sections": {
           "advanced": {
             "name": "Advanced",
             "description": "Leave these at their defaults unless you know why.",
             "data": {
-              "heat_loss_coefficient": "Heat loss of the house",
-              "heat_capacity": "Heat capacity of the house",
+              "heat_loss_coefficient": "Fixed heat loss",
+              "heat_capacity": "Fixed heat capacity",
               "heat_budget_period": "Period",
               "heat_budget_minimum_burn": "Minimum burn"
             },
             "data_description": {
-              "heat_loss_coefficient": "Heat the house loses per degree between inside and outside. 0 learns it (recommended).",
-              "heat_capacity": "Heat the house stores per degree: walls, ceilings and screed. 0 learns it (recommended); a flat with screed floors has about 4–11 kWh/K.",
+              "heat_loss_coefficient": "Fixes the heat loss: nothing is learned. 0 learns it (recommended); to start learning from a known value use the starting heat loss instead.",
+              "heat_capacity": "Fixes the heat capacity: nothing is learned. 0 learns it (recommended).",
               "heat_budget_period": "Credit is added every period; longer periods give fewer, longer burns.",
               "heat_budget_minimum_burn": "The shortest block worth lighting the burner for; less heat waits for the next period."
             }

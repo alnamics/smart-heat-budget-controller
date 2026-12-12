@@ -65,7 +65,6 @@ from . import readings
 from .boiler_diagnostics import BoilerDiagnostics
 from .boiler_stats import BoilerStats
 from .const import (
-    COLD_SETPOINT,
     CONF_ACTIVITY_TEMPERATURE,
     CONF_AWAY_TEMPERATURE,
     CONF_BOILER_ANTI_CYCLING_TIME,
@@ -91,6 +90,8 @@ from .const import (
     CONF_HOT_WATER_RELIGHT_MARGIN,
     CONF_HOT_WATER_SCHEDULE_ENTITY_ID,
     CONF_HUMIDITY_SENSOR_ENTITY_ID,
+    CONF_INITIAL_HEAT_CAPACITY,
+    CONF_INITIAL_HEAT_LOSS,
     CONF_INSIDE_SENSOR_ENTITY_ID,
     CONF_KEEP_HEATING_BETWEEN_BLOCKS,
     CONF_LAST_SERVICE_DATE,
@@ -358,6 +359,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             heat_loss_kw_per_k=float(options[CONF_HEAT_LOSS_COEFFICIENT] or 0) / 1000 or None,
             heat_capacity_kwh_per_k=float(options[CONF_HEAT_CAPACITY] or 0) or None,
             free_heat_kw=float(options[CONF_FLOOR_AREA] or 0) * FREE_HEAT_W_PER_M2 / 1000,
+            initial_heat_loss_kw_per_k=float(options[CONF_INITIAL_HEAT_LOSS] or 0) / 1000 or None,
+            initial_heat_capacity_kwh_per_k=float(options[CONF_INITIAL_HEAT_CAPACITY] or 0) or None,
         )
         self._budget_overloaded = False
         self._block_status: BlockStatus = BlockStatus.OFF
@@ -805,6 +808,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         derivative = coordinator.boiler_temperature_derivative
         return {
             "error": self.error,
+            "learn_only": self.learn_only,
             "setpoint": self._setpoint,
             "minimum_setpoint": self.minimum_setpoint_value,
             "outside_temperature": self.current_outside_temperature,
@@ -1208,7 +1212,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             kept_on = self._heating_kept_on_between_blocks()
             await self.async_set_heater_state(
                 DeviceState.ON
-                if (self._setpoint is not None and self._setpoint > COLD_SETPOINT)
+                if (self._setpoint is not None and self._setpoint > MINIMUM_SETPOINT)
                 or kept_on
                 # The pump keeps running while the ignition waits, which cools the boiler
                 or self._relight_hold_since is not None
@@ -1256,7 +1260,15 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             self.async_write_ha_state()
         return False
 
-    def _block_state(self) -> BlockState:
+    @property
+    def learn_only(self) -> bool:
+        """Return True while the boiler is only read and learned from."""
+        return self._coordinator.learn_only
+
+    def _block_state(self) -> BlockState | None:
+        # Learning only, the burns follow the boiler's own thermostat, not the plan
+        if self.learn_only:
+            return None
         on_seconds = self.heat_budget.duty_cycle[0] if self._block_status == BlockStatus.ON else 0
         return BlockState(status=self._block_status, on_seconds=on_seconds or None)
 
@@ -1281,9 +1293,10 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         """Send the setpoint of this step: a block, a pause or modulation."""
         coordinator = self._coordinator
         on = self._block_status == BlockStatus.ON
-        # Followed in every phase, so a block that starts right after a reheat is held too
-        holding = self._hold_relight_after_hot_water(on_block=on)
-        waiting = self._wait_for_flow(on_block=on)
+        # Followed in every phase, so a block that starts right after a reheat is held too;
+        # learning only, nothing is lit or held, so they are left alone
+        holding = not self.learn_only and self._hold_relight_after_hot_water(on_block=on)
+        waiting = not self.learn_only and self._wait_for_flow(on_block=on)
 
         if self._measuring_loops:
             # Keep the burner on at minimum power while the loops are measured
@@ -1431,6 +1444,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         coordinator = self._coordinator
         if (
             not self._keep_heating_between_blocks
+            or self.learn_only
             or not coordinator.supports_setpoint_management
             or self._budget_overloaded
             or self._block_status != BlockStatus.OFF
@@ -2019,7 +2033,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
                 now,
                 flame=flame,
                 hot_water=hot_water,
-                on_phase=self._block_status == BlockStatus.ON,
+                # Learning only, an ignition is the boiler thermostat's, not a block's
+                on_phase=self._block_status == BlockStatus.ON and not self.learn_only,
                 loops=self._open_room_loops(),
                 flow=coordinator.boiler_temperature,
                 return_temperature=coordinator.return_temperature,

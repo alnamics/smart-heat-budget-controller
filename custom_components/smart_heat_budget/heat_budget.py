@@ -126,6 +126,10 @@ WIND_MINIMUM_SENSITIVITY = 0.0015
 WIND_FACTOR_BOUNDS = (0.8, 1.5)
 # Before anything is learned: about what a flat of 80-100 m² loses per kelvin
 DEFAULT_HEAT_LOSS_KW_PER_K = 0.12
+# A starting heat loss given by hand (from a measurement or an earlier controller) is trusted
+# this much: about 20 W/K, so a few days of evidence move it but a single odd hour does not
+# (the default start is far looser, 100 W/K)
+INITIAL_HEAT_LOSS_VARIANCE = 0.0004
 # Free heat: the electricity used in the house ends up as heat in it. Its mean over a week is
 # steady enough (hour by hour it only adds noise: a kettle, a washing machine draining warm
 # water); until a day of it is known the floor area gives the free heat
@@ -395,12 +399,17 @@ class HeatBudget:
         heat_loss_kw_per_k: float | None = None,
         heat_capacity_kwh_per_k: float | None = None,
         free_heat_kw: float | None = None,
+        initial_heat_loss_kw_per_k: float | None = None,
+        initial_heat_capacity_kwh_per_k: float | None = None,
     ) -> None:
         self._period = max(900.0, float(period_seconds))
         self._minimum_burn = max(180.0, float(minimum_burn_seconds))
         self._minimum_off = max(0.0, float(minimum_off_seconds))
         self._fixed_heat_loss = heat_loss_kw_per_k or None
         self._fixed_capacity = heat_capacity_kwh_per_k or None
+        # Where the learning starts from, until it has learned anything itself
+        self._initial_heat_loss = initial_heat_loss_kw_per_k or None
+        self._initial_capacity = initial_heat_capacity_kwh_per_k or None
         # Free heat from the floor area, until the electricity tells it
         self._default_free_heat = min(
             max(float(free_heat_kw or 0.0), FREE_HEAT_BOUNDS[0]), FREE_HEAT_BOUNDS[1]
@@ -419,7 +428,6 @@ class HeatBudget:
             LEARNING_FORGETTING,
         )
         self._learner.limits[1] = CAPACITY_VARIANCE_LIMIT
-        self._hold_fixed_capacity()
         self._solar_learner = _RecursiveLeastSquares([0.0], [0.05], LEARNING_FORGETTING)
         self._wind_learner = _RecursiveLeastSquares([0.0], [1e-4], LEARNING_FORGETTING)
         self._wind_mean: float | None = None
@@ -471,6 +479,8 @@ class HeatBudget:
         self._target_seen: float | None = None
         self._minimum_power = 5.0
         self._wall: datetime | None = None
+        self._apply_initial_values()
+        self._hold_fixed_capacity()
 
     # ---------------------------------------------------------------- storage
 
@@ -483,6 +493,10 @@ class HeatBudget:
             return
 
         self._load_learners(data)
+        # A state saved before anything was learned (a reload in the first hours, or the
+        # starting values changed right after the setup) still takes the starting values
+        if self._learner.updates == 0:
+            self._apply_initial_values()
         self._hold_fixed_capacity()
         model = data.get("model", 1)
         # Aired and laundry-drying hours taught a wind effect and a light house (model 1); a
@@ -554,6 +568,25 @@ class HeatBudget:
         if isinstance(mean, int | float) and isinstance(hours, int | float):
             self._electric_mean = min(max(float(mean), FREE_HEAT_BOUNDS[0]), FREE_HEAT_BOUNDS[1])
             self._electric_hours = max(0.0, float(hours))
+
+    def _apply_initial_values(self) -> None:
+        """Start the learning from the heat loss and capacity given by hand, if any."""
+        if self._initial_heat_loss is None and self._initial_capacity is None:
+            return
+        learner = self._learner
+        if self._initial_heat_loss is not None and self._fixed_heat_loss is None:
+            learner.theta[0] = self._initial_heat_loss
+            learner.p[0][0] = INITIAL_HEAT_LOSS_VARIANCE
+            if self._initial_capacity is None:
+                learner.theta[1] = self._initial_heat_loss * CAPACITY_TIME_CONSTANT_HOURS
+        if self._initial_capacity is not None:
+            learner.theta[1] = self._initial_capacity
+        learner.p[0][1] = learner.p[1][0] = 0.0
+        self._clamp_parameters()
+
+    @property
+    def _started_from_known_values(self) -> bool:
+        return self._initial_heat_loss is not None and self._fixed_heat_loss is None
 
     def _hold_fixed_capacity(self) -> None:
         """Keep a capacity set by hand: with no variance the fit leaves it alone."""
@@ -745,8 +778,11 @@ class HeatBudget:
     @property
     def ready(self) -> bool:
         """Return True once the heat loss is known well enough to control with."""
+        # A starting heat loss given by hand is known well enough to control with at once
         return (
-            self._fixed_heat_loss is not None or self._learner.updates >= LEARNING_MINIMUM_UPDATES
+            self._fixed_heat_loss is not None
+            or self._started_from_known_values
+            or self._learner.updates >= LEARNING_MINIMUM_UPDATES
         )
 
     @property
@@ -1282,6 +1318,7 @@ class HeatBudget:
             heat, kelvin_hours, _ = _balance(dark, 0.0)
             if (
                 self._fixed_capacity is None
+                and self._initial_capacity is None
                 and self._fixed_heat_loss is None
                 and self._learner.updates < LEARNING_MINIMUM_UPDATES
             ):

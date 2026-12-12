@@ -98,9 +98,12 @@ async def async_restore_from_export(
             await store.async_save(stored_data(name, data))
             restored.append(name)
 
-    setpoint = (export.get("options") or {}).get(
-        CONF_MINIMUM_SETPOINT, (export.get("data") or {}).get(CONF_MINIMUM_SETPOINT)
+    options, data = export.get("options"), export.get("data")
+    setpoint = (options if isinstance(options, dict) else {}).get(
+        CONF_MINIMUM_SETPOINT, (data if isinstance(data, dict) else {}).get(CONF_MINIMUM_SETPOINT)
     )
+    if not isinstance(setpoint, int | float) or isinstance(setpoint, bool):
+        setpoint = None
     if BLOCK_SETPOINT in parts and setpoint is not None:
         hass.config_entries.async_update_entry(
             entry, options={**entry.options, CONF_MINIMUM_SETPOINT: setpoint}

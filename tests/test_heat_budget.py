@@ -1285,3 +1285,66 @@ def test_a_gap_in_the_data_adds_no_warming_to_the_hour() -> None:
     assert budget._hour.indoor_end is not None
     assert budget._hour.indoor_start is not None
     assert budget._hour.indoor_end - budget._hour.indoor_start == pytest.approx(0.0)
+
+
+def test_a_starting_heat_loss_controls_at_once_and_is_learned_from() -> None:
+    budget = HeatBudget(initial_heat_loss_kw_per_k=0.085, initial_heat_capacity_kwh_per_k=11.0)
+
+    assert budget.ready
+    assert budget.heat_loss == pytest.approx(0.085)
+    assert budget.heat_capacity == pytest.approx(11.0)
+
+    # The rooms really lose 0.15 kW/K: the learning moves away from the start
+    room, screed, now = 22.0, 26.0, 1000.0
+    while now < 1000 + 6 * 86400:
+        outdoor = 2 + 4 * math.sin(2 * math.pi * now / 86400)
+        flame = budget.status == BlockStatus.ON
+        budget.update(inputs(now, indoor=round(room, 1), outdoor=outdoor, flame_active=flame))
+        floor = 0.65 * (screed - room)
+        screed += ((MINIMUM_POWER if flame else 0) - floor) * (30 / 3600) / 2.4
+        room += (floor - 0.15 * (room - outdoor)) * (30 / 3600) / 2.5
+        now += 30
+
+    assert budget.heat_loss > 0.11
+
+
+def test_a_starting_heat_loss_alone_gives_the_capacity_of_a_heavy_home() -> None:
+    budget = HeatBudget(initial_heat_loss_kw_per_k=0.085)
+
+    assert budget.heat_capacity == pytest.approx(0.085 * 80)
+
+
+def test_a_fixed_heat_loss_wins_over_the_starting_one() -> None:
+    budget = HeatBudget(heat_loss_kw_per_k=0.1, initial_heat_loss_kw_per_k=0.085)
+
+    assert budget.heat_loss == pytest.approx(0.1)
+
+
+async def test_the_starting_values_replace_a_state_that_learned_nothing() -> None:
+    saved: dict[str, Any] = {}
+
+    class FakeStore:
+        async def async_load(self) -> dict[str, Any] | None:
+            return dict(saved) or None
+
+        async def async_save(self, data: dict[str, Any]) -> None:
+            saved.clear()
+            saved.update(data)
+
+    with patch(STORE, return_value=FakeStore()):
+        # Set up without starting values, saved at once by a reload
+        first = HeatBudget()
+        await first.async_initialize(MagicMock(), "entry")
+        await first.async_save()
+
+        # The starting values set right after the setup still count
+        seeded = HeatBudget(initial_heat_loss_kw_per_k=0.085)
+        await seeded.async_initialize(MagicMock(), "entry")
+        assert seeded.heat_loss == pytest.approx(0.085)
+
+        # Once something was learned the state wins
+        saved["heat_balance"]["updates"] = 5
+        saved["heat_balance"]["theta"][0] = 0.09
+        later = HeatBudget(initial_heat_loss_kw_per_k=0.07)
+        await later.async_initialize(MagicMock(), "entry")
+        assert later.heat_loss == pytest.approx(0.09)

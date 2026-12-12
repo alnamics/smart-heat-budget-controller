@@ -216,10 +216,6 @@ class SerialCoordinator(BoilerCoordinator):
     def device_id(self) -> str:
         return self._port
 
-    @property
-    def learn_only(self) -> bool:
-        return self._learn_only
-
     @override
     @property
     def device_type(self) -> str:

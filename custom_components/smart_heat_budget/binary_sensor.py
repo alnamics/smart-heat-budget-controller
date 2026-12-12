@@ -98,9 +98,11 @@ class SynchroSensor:
 
     def state_delayed(self, *, condition: bool) -> bool:
         """Determine the delayed state based on a condition."""
-        # Outside SAT control the boiler follows the room thermostat, so a mismatch is expected
+        # Outside this control (switched off, paused or learning only) the boiler follows the
+        # room thermostat, so a mismatch is expected
         if (
             not condition
+            or self._climate.learn_only
             or self._climate.hvac_mode != HVACMode.HEAT
             or self._climate.control_paused
             or self._climate.setpoint is None
@@ -141,7 +143,7 @@ class ControlSetpointSynchroSensor(SynchroSensor, ClimateBoundEntity, BinarySens
         climate_setpoint = self._climate.setpoint
         coordinator_setpoint = self._coordinator.setpoint
         if climate_setpoint is not None and coordinator_setpoint is not None:
-            # At the idle setpoint SAT asks for no heat, and a boiler answers with its own
+            # At the off setpoint the controller asks for no heat, and a boiler answers with its own
             # lowest setpoint rather than echoing it, so only a real request is compared
             self._attr_is_on = self.state_delayed(
                 condition=climate_setpoint > MINIMUM_SETPOINT
@@ -217,7 +219,7 @@ class CentralHeatingSynchroSensor(SynchroSensor, ClimateBoundEntity, BinarySenso
             condition=not (
                 (climate_hvac_action == HVACAction.OFF and not device_active)
                 or (climate_hvac_action == HVACAction.IDLE and not device_active)
-                # Heating kept enabled between PWM phases shows as idle on purpose
+                # Heating kept enabled between blocks shows as idle on purpose
                 or (
                     climate_hvac_action == HVACAction.IDLE
                     and device_active

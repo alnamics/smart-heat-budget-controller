@@ -1,4 +1,4 @@
-"""Binary Sensor platform for SAT."""
+"""Binary sensors of the OpenTherm Gateway over serial or network."""
 
 from __future__ import annotations
 

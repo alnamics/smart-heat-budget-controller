@@ -23,7 +23,12 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
 ## Layout
 
 - `heat_budget.py`: the energy balance (H, C, free heat, sun, wind), the need and the dispatch
-  in blocks at minimum power.
+  in blocks at minimum power. A fixed H or C is never learned; a starting H or C (options
+  `initial_*`) is where the learning starts, applied while nothing is learned yet, and makes
+  the budget ready at once.
+- Learn-only (`coordinator.learn_only`): nothing is sent, the flame is not judged against the
+  plan, heating is not kept on between blocks, the flow guard learns no ignitions and the
+  synchro sensors stay off.
 - `flow_guard.py`: learns which sets of open room valves let an ignition burn on.
 - `loop_monitor.py`, `mould.py`, `efficiency.py`, `energy_signature.py`, `pressure_trend.py`,
   `boiler_stats.py`, `boiler_diagnostics.py`, `service_report.py`: monitoring.
@@ -45,8 +50,8 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   then sets it up again.
 - `sensor.py`, `binary_sensor.py`, `button.py`, `number.py`, `serial/sensor.py`,
   `serial/binary_sensor.py`: the entities.
-- `config_flow.py`: setup (connection, sensors with learn-only, rooms, block setpoint
-  calibration and manufacturer) and the options,
+- `config_flow.py`: setup (connection, sensors, house: floor area, starting heat loss and
+  capacity, learn-only; rooms, block setpoint calibration and manufacturer) and the options,
   grouped as general, presets, heat budget, rooms and windows, boiler, hot water and presence.
   Options are stored flat; an `advanced` section is merged in.
 - `coordinator.py` (`BoilerCoordinator`): the backend contract; `coordinator_factory.py` maps the

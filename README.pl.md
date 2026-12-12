@@ -39,9 +39,12 @@ Integracja niczego nie bierze z SAT: konfigurujesz ją ręcznie, a dom poznaje o
 1. W SAT uruchom raz akcję `sat.export_learning` (Narzędzia deweloperskie → Akcje), na zapas.
    Zapisuje plik `sat_export_<nazwa>_<data>.json` w folderze konfiguracji, bez adresu bramki.
 2. Wyłącz wpis SAT: OpenTherm Gateway przez port lub sieć przyjmuje jedno połączenie.
-3. Dodaj integrację i w kroku czujników zaznacz **Tylko nauka**. Czyta kocioł i się uczy, ale
-   nic do niego nie wysyła, więc steruje termostat kotła. Porównaj plan (`heat_need_kw`,
-   `heat_block_minutes`) z tym, co robi dom, a potem wyłącz tylko naukę w Konfiguruj → Ogólne.
+3. Dodaj integrację. W kroku **Dom** podaj powierzchnię i, jeśli je znasz, początkowe straty
+   ciepła (SAT pokazuje je jako `heat_loss_w_per_k`): budżet od razu z nimi steruje i uczy się
+   dalej od nich. Zaznacz **Tylko nauka**, jeśli przez pierwsze dni ma sterować termostat
+   kotła: integracja wtedy czyta kocioł, ale nic do niego nie wysyła. Porównaj plan
+   (`heat_need_kw`, `heat_block_minutes`) z tym, co robi dom, a potem wyłącz tylko naukę
+   w Konfiguruj → Ogólne.
 4. Powrót: wyłącz ten wpis i włącz z powrotem SAT.
 
 ### Awaryjne przywrócenie z eksportu SAT
@@ -70,7 +73,7 @@ kocioł na minimalnej mocy do 40 minut. Reszta jest w Konfiguruj:
   mrozy), nastawa bloku, ochrona przed zamarzaniem, wiek odczytów; zaawansowane: krok
   temperatury, limity czasu kalibracji, maksymalna modulacja.
 - **Presety**: temperatury pokojowe presetów.
-- **Budżet ciepła**: powierzchnia i prąd domu jako obce ciepło, odbiorniki poza domem
+- **Budżet ciepła**: powierzchnia, początkowe straty i pojemność, prąd domu jako obce ciepło, odbiorniki poza domem
   (ładowarka auta), prognoza pogody i jej horyzont, harmonogram komfortu z obniżeniem,
   wyłączenie w ciepłe dni; zaawansowane: stałe straty i pojemność, okres, najkrótszy blok.
 - **Pokoje i okna**: czas otwarcia siłowników, czujniki okien albo wykrywanie po temperaturze,

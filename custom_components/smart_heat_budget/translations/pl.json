@@ -81,13 +81,27 @@
         "data": {
           "inside_sensor_entity_id": "Temperatura w środku",
           "outside_sensor_entity_id": "Temperatura na zewnątrz",
-          "humidity_sensor_entity_id": "Wilgotność w środku",
-          "learn_only": "Tylko nauka"
+          "humidity_sensor_entity_id": "Wilgotność w środku"
         },
         "data_description": {
           "outside_sensor_entity_id": "Czujniki albo encje pogody; używany jest pierwszy, który podaje wartość.",
-          "humidity_sensor_entity_id": "Do ryzyka pleśni i porad o wietrzeniu.",
-          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła. Zalecane na pierwsze dni; wyłączysz w Konfiguruj → Ogólne."
+          "humidity_sensor_entity_id": "Do ryzyka pleśni i porad o wietrzeniu."
+        }
+      },
+      "house": {
+        "title": "Dom",
+        "description": "Od czego budżet ciepła zaczyna. Dalej uczy się sam.",
+        "data": {
+          "floor_area": "Ogrzewana powierzchnia",
+          "initial_heat_loss_coefficient": "Początkowe straty ciepła",
+          "initial_heat_capacity": "Początkowa pojemność cieplna",
+          "learn_only": "Tylko nauka"
+        },
+        "data_description": {
+          "floor_area": "Daje obce ciepło od ludzi i urządzeń (6 W na m²), dopóki nie jest znany prąd. 0 je pomija.",
+          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera.",
+          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat.",
+          "learn_only": "Czyta kocioł i się uczy, ale nic do niego nie wysyła: steruje termostat kotła. Wyłączysz później w Konfiguruj → Ogólne."
         }
       },
       "rooms": {
@@ -131,6 +145,9 @@
         "data": {
           "manufacturer": "Producent"
         }
+      },
+      "calibrate": {
+        "title": "Kalibracja"
       }
     }
   },
@@ -205,7 +222,9 @@
           "heat_budget_forecast_hours": "Horyzont prognozy",
           "comfort_schedule_entity_id": "Harmonogram komfortu",
           "setback_temperature": "Obniżenie poza harmonogramem",
-          "warm_weather_shutdown_temperature": "Wyłączenie przy ciepłej pogodzie"
+          "warm_weather_shutdown_temperature": "Wyłączenie przy ciepłej pogodzie",
+          "initial_heat_loss_coefficient": "Początkowe straty ciepła",
+          "initial_heat_capacity": "Początkowa pojemność cieplna"
         },
         "data_description": {
           "floor_area": "Daje obce ciepło od ludzi i urządzeń (6 W na m²), dopóki nie jest znany prąd poniżej. 0 je pomija.",
@@ -216,21 +235,23 @@
           "heat_budget_forecast_hours": "Jak daleko do przodu liczy się prognozowana temperatura zewnętrzna. Wylewka oddaje ciepło przez wiele godzin: przy 6–8 budżet zaczyna grzać przed mroźną nocą, zamiast nadrabiać po niej.",
           "comfort_schedule_entity_id": "Harmonogram włączony wtedy, gdy w domu ma być temperatura docelowa. Dogrzewanie zaczyna się na tyle wcześnie, żeby zdążyć.",
           "setback_temperature": "O ile chłodniej poza harmonogramem. Przy wylewce duże obniżenia dają niewiele.",
-          "warm_weather_shutdown_temperature": "Ogrzewanie wyłącza się, gdy średnia dobowa temperatura zewnętrzna osiągnie tę wartość, i włącza 2 °C niżej. Ciepła woda działa dalej. 0 nigdy nie wyłącza."
+          "warm_weather_shutdown_temperature": "Ogrzewanie wyłącza się, gdy średnia dobowa temperatura zewnętrzna osiągnie tę wartość, i włącza 2 °C niżej. Ciepła woda działa dalej. 0 nigdy nie wyłącza.",
+          "initial_heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem, jeśli je znasz (np. z poprzedniego sterownika: 80–90 W/K dla dobrze ocieplonego mieszkania 90 m²). Budżet od razu steruje z tą wartością i uczy się dalej od niej. 0 zaczyna od 120 W/K i uczy się od zera.",
+          "initial_heat_capacity": "Ciepło, które dom magazynuje na każdy stopień, jeśli je znasz (mieszkanie z wylewkami około 6–12 kWh/K). 0 wylicza ją ze strat."
         },
         "sections": {
           "advanced": {
             "name": "Zaawansowane",
             "description": "Zostaw domyślne, jeśli nie wiesz, dlaczego zmieniać.",
             "data": {
-              "heat_loss_coefficient": "Straty ciepła domu",
-              "heat_capacity": "Pojemność cieplna domu",
+              "heat_loss_coefficient": "Stałe straty ciepła",
+              "heat_capacity": "Stała pojemność cieplna",
               "heat_budget_period": "Okres",
               "heat_budget_minimum_burn": "Minimalne palenie"
             },
             "data_description": {
-              "heat_loss_coefficient": "Ciepło, które dom traci na każdy stopień różnicy między wnętrzem a otoczeniem. 0 oznacza naukę (zalecane).",
-              "heat_capacity": "Ciepło, które dom magazynuje na każdy stopień: ściany, stropy i wylewka. 0 oznacza naukę (zalecane); mieszkanie z wylewkami ma około 4–11 kWh/K.",
+              "heat_loss_coefficient": "Ustala straty na stałe: nic nie jest uczone. 0 oznacza naukę (zalecane); żeby uczyć się od znanej wartości, użyj początkowych strat.",
+              "heat_capacity": "Ustala pojemność na stałe: nic nie jest uczone. 0 oznacza naukę (zalecane).",
               "heat_budget_period": "Co tyle przybywa kredytu; dłuższy okres to rzadsze i dłuższe palenia.",
               "heat_budget_minimum_burn": "Najkrótszy blok, dla którego warto zapalić palnik; mniejsza ilość ciepła czeka na następny okres."
             }

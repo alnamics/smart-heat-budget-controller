@@ -137,6 +137,11 @@ class BoilerCoordinator(DataUpdateCoordinator):
         return []
 
     @property
+    def learn_only(self) -> bool:
+        """Return True while the boiler is only read and learned from, never sent anything."""
+        return self._learn_only
+
+    @property
     def online(self) -> bool:
         """Return whether the device reports itself as reachable."""
         return True

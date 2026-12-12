@@ -39,10 +39,12 @@ The controller takes nothing from SAT: set it up by hand, and it learns the hous
    It writes `sat_export_<name>_<date>.json` to the configuration folder, without the gateway
    address.
 2. Disable the SAT entry: an OpenTherm Gateway over serial or network takes one connection.
-3. Add the integration and tick **Learn only** on the sensors step. It reads the boiler and
-   learns, but sends it nothing, so the boiler's own thermostat keeps control. Compare the plan
-   (`heat_need_kw`, `heat_block_minutes`) with what the house does, then turn learn-only off
-   under Configure → General.
+3. Add the integration. On the **House** step give the floor area and, if you know it, the
+   starting heat loss (SAT shows it as `heat_loss_w_per_k`): the budget controls with it at once
+   and learns on from there. Tick **Learn only** if the boiler's thermostat should keep control
+   for the first days: the integration then reads the boiler but sends it nothing. Compare the
+   plan (`heat_need_kw`, `heat_block_minutes`) with what the house does, then turn learn-only
+   off under Configure → General.
 4. To go back, disable this entry and enable SAT again.
 
 ### Restoring from SAT's export, in an emergency
@@ -71,7 +73,8 @@ running the boiler at minimum power for up to 40 minutes. Everything else is und
   coldest days), the block setpoint, frost protection, sensor age; advanced: the target step,
   the calibration timeouts and the maximum modulation.
 - **Presets**: the room temperatures of the presets.
-- **Heat budget**: the floor area and the house's electricity for the free heat, loads outside
+- **Heat budget**: the floor area, the starting heat loss and capacity, the house's electricity
+  for the free heat, loads outside
   the house (a car charger), the weather forecast and its horizon, a comfort schedule with a
   setback, warm weather shutdown; advanced: a fixed heat loss and capacity, the period and the
   shortest block.

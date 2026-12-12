@@ -47,6 +47,15 @@ async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> No
         {
             "inside_sensor_entity_id": "sensor.inside",
             "outside_sensor_entity_id": ["sensor.outside"],
+        },
+    )
+    assert result["step_id"] == "house"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "floor_area": 87,
+            "initial_heat_loss_coefficient": 85,
+            "initial_heat_capacity": 0,
             CONF_LEARN_ONLY: True,
         },
     )
@@ -60,6 +69,8 @@ async def test_a_switch_is_set_up_without_calibration(hass: HomeAssistant) -> No
     assert result["data"][CONF_ROOMS] == ["climate.bedroom"]
     assert result["data"]["thermostat"] is None
     assert result["options"][CONF_LEARN_ONLY] is True
+    assert result["options"]["initial_heat_loss_coefficient"] == 85
+    assert result["options"]["floor_area"] == 87
     assert CONF_LEARN_ONLY not in result["data"]
 
 
@@ -73,6 +84,21 @@ async def reconfigure_to_manual_setpoint(
         {
             "inside_sensor_entity_id": "sensor.test_inside_sensor",
             "outside_sensor_entity_id": ["sensor.test_outside_sensor"],
+        },
+    )
+    assert result["step_id"] == "house"
+    # The house step offers what the entry has, and the floor area is kept
+    schema = result["data_schema"]
+    assert schema is not None
+    field = next(key for key in schema.schema if key == "floor_area")
+    assert field.default() == entry.options.get("floor_area", 0)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "floor_area": entry.options.get("floor_area", 0),
+            "initial_heat_loss_coefficient": 0,
+            "initial_heat_capacity": 0,
+            CONF_LEARN_ONLY: False,
         },
     )
     assert result["step_id"] == "rooms"
@@ -170,6 +196,8 @@ async def test_the_heat_budget_settings_are_saved(hass: HomeAssistant) -> None:
         "heat_budget",
         {
             "floor_area": 87,
+            "initial_heat_loss_coefficient": 85,
+            "initial_heat_capacity": 11,
             "electric_power_entity_id": "sensor.house_power",
             "outside_power_threshold": 7,
             "heat_budget_forecast_hours": 6,

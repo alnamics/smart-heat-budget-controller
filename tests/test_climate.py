@@ -12,6 +12,9 @@ from custom_components.smart_heat_budget.const import (
     CONF_ELECTRIC_POWER_ENTITY_ID,
     CONF_FLOOR_AREA,
     CONF_HEAT_LOSS_COEFFICIENT,
+    CONF_INITIAL_HEAT_LOSS,
+    CONF_KEEP_HEATING_BETWEEN_BLOCKS,
+    CONF_LEARN_ONLY,
     CONF_MAXIMUM_SETPOINT,
     CONF_MINIMUM_SETPOINT,
     CONF_OUTSIDE_POWER_ENTITY_IDS,
@@ -179,4 +182,34 @@ async def test_the_rooms_mean_includes_the_room_sensor(hass: HomeAssistant) -> N
     )
 
     assert climate._rooms_mean_temperature() == pytest.approx((20.0 + 22.0 + 23.5) / 3)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_starting_heat_loss_is_used_at_once(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass, {CONF_INITIAL_HEAT_LOSS: 85})
+
+    assert climate.heat_budget.ready
+    assert climate.heat_budget.heat_loss == pytest.approx(0.085)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_learning_only_plans_but_leaves_the_burns_to_the_boiler(
+    hass: HomeAssistant,
+) -> None:
+    entry, climate, coordinator = await setup_climate(
+        hass, {CONF_LEARN_ONLY: True, CONF_KEEP_HEATING_BETWEEN_BLOCKS: True}
+    )
+
+    with patch.object(
+        HeatBudget, "status", new_callable=PropertyMock, return_value=BlockStatus.OFF
+    ):
+        await climate.async_control_heating_loop()
+
+    assert climate.learn_only
+    assert climate.extra_state_attributes is not None
+    assert climate.extra_state_attributes["learn_only"] is True
+    # The flame is not judged against the plan, and nothing is kept on between blocks
+    assert climate._block_state() is None
+    assert not climate.heating_kept_on
+    assert coordinator.learn_only
     assert await hass.config_entries.async_unload(entry.entry_id)

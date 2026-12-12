@@ -2,8 +2,9 @@
 
 With all room thermostats off only the loops without an actuator carry water; that gives the base
 flow. Each room is then opened alone, and its loop's flow is the rise over the base. The flow
-itself comes from the burner power and the flow/return spread of settled burns, so SAT keeps the
-burner on at minimum power for the whole run. The room thermostats are put back as they were.
+itself comes from the burner power and the flow/return spread of settled burns, so the
+controller keeps the burner on at minimum power for the whole run. The room thermostats are put
+back as they were.
 
 How the thermostats were set is saved before anything is changed. Should Home Assistant stop in
 the middle of a run, the next start puts them back from that record.

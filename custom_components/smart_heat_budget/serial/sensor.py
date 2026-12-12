@@ -1,4 +1,4 @@
-"""Sensor platform for SAT."""
+"""Sensors of the OpenTherm Gateway over serial or network."""
 
 from __future__ import annotations
 

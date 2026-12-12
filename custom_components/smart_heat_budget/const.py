@@ -23,8 +23,6 @@ BOILER_DEADBAND = 2
 MINIMUM_SETPOINT = 10
 # The highest block setpoint the setup screens take
 MAXIMUM_SETPOINT = 70
-# Below this the setpoint heats nothing: the heater stays off
-COLD_SETPOINT = 28.2
 # A screed floor is safe up to this flow; a higher one needs a limit thermostat on the floor
 DEFAULT_MAXIMUM_SETPOINT = 45
 # Without a control loop update for this long the plan is stale
@@ -74,6 +72,10 @@ CONF_HEAT_BUDGET_MINIMUM_BURN = "heat_budget_minimum_burn"
 CONF_HEAT_BUDGET_FORECAST_HOURS = "heat_budget_forecast_hours"
 CONF_HEAT_LOSS_COEFFICIENT = "heat_loss_coefficient"
 CONF_HEAT_CAPACITY = "heat_capacity"
+# Where the learning starts (W/K and kWh/K), e.g. from an earlier controller; 0 starts from the
+# default
+CONF_INITIAL_HEAT_LOSS = "initial_heat_loss_coefficient"
+CONF_INITIAL_HEAT_CAPACITY = "initial_heat_capacity"
 CONF_FLOOR_AREA = "floor_area"
 CONF_ELECTRIC_POWER_ENTITY_ID = "electric_power_entity_id"
 CONF_OUTSIDE_POWER_ENTITY_IDS = "outside_power_entity_ids"
@@ -137,6 +139,8 @@ OPTIONS_DEFAULTS: dict[str, Any] = {
     # Heat loss of the house in W/K and heat stored in kWh/K; 0 learns them
     CONF_HEAT_LOSS_COEFFICIENT: 0,
     CONF_HEAT_CAPACITY: 0,
+    CONF_INITIAL_HEAT_LOSS: 0,
+    CONF_INITIAL_HEAT_CAPACITY: 0,
     # Heated floor area in m²: the free heat of people and appliances until the electricity is
     # known; 0 leaves it out
     CONF_FLOOR_AREA: 0,

@@ -48,7 +48,7 @@ async def async_setup_entry(
 
 
 class ServiceReportButton(ClimateBoundEntity, ButtonEntity):
-    """Show what SAT saw of the boiler as a report for the service technician."""
+    """Show what the controller saw of the boiler as a report for the service technician."""
 
     _attr_translation_key = "service_report"
     _attr_icon = "mdi:clipboard-text-outline"

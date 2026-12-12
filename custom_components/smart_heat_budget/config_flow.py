@@ -61,6 +61,8 @@ from .const import (
     CONF_HOT_WATER_RELIGHT_MARGIN,
     CONF_HOT_WATER_SCHEDULE_ENTITY_ID,
     CONF_HUMIDITY_SENSOR_ENTITY_ID,
+    CONF_INITIAL_HEAT_CAPACITY,
+    CONF_INITIAL_HEAT_LOSS,
     CONF_INSIDE_SENSOR_ENTITY_ID,
     CONF_KEEP_HEATING_BETWEEN_BLOCKS,
     CONF_LAST_SERVICE_DATE,
@@ -360,12 +362,10 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
 
         if user_input is not None:
-            self.options[CONF_LEARN_ONLY] = user_input.pop(CONF_LEARN_ONLY, False)
             self.data.update(user_input)
-            self.data.setdefault(CONF_HUMIDITY_SENSOR_ENTITY_ID, None)
             if user_input.get(CONF_HUMIDITY_SENSOR_ENTITY_ID) is None:
                 self.data[CONF_HUMIDITY_SENSOR_ENTITY_ID] = None
-            return await self.async_step_rooms()
+            return await self.async_step_house()
 
         return self.async_show_form(
             last_step=False,
@@ -382,12 +382,39 @@ class HeatBudgetFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                         vol.Optional(CONF_HUMIDITY_SENSOR_ENTITY_ID): _entity(
                             sensor.DOMAIN, device_class=[sensor.SensorDeviceClass.HUMIDITY]
                         ),
-                        vol.Required(
-                            CONF_LEARN_ONLY, default=bool(self.options.get(CONF_LEARN_ONLY))
-                        ): bool,
                     }
                 ),
                 self.data,
+            ),
+        )
+
+    async def async_step_house(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Set what the heat budget starts from, and whether it controls at once."""
+        if user_input is not None:
+            self.options.update(user_input)
+            return await self.async_step_rooms()
+
+        options = {
+            **OPTIONS_DEFAULTS,
+            **(self.config_entry.options if self.config_entry is not None else {}),
+            **self.options,
+        }
+        return self.async_show_form(
+            last_step=False,
+            step_id="house",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_FLOOR_AREA, default=options[CONF_FLOOR_AREA]): _number(
+                        0, 1000, 1, "m²"
+                    ),
+                    vol.Required(
+                        CONF_INITIAL_HEAT_LOSS, default=options[CONF_INITIAL_HEAT_LOSS]
+                    ): _number(0, 600, 1, "W/K"),
+                    vol.Required(
+                        CONF_INITIAL_HEAT_CAPACITY, default=options[CONF_INITIAL_HEAT_CAPACITY]
+                    ): _number(0, 50, 0.5, "kWh/K"),
+                    vol.Required(CONF_LEARN_ONLY, default=bool(options[CONF_LEARN_ONLY])): bool,
+                }
             ),
         )
 
@@ -782,6 +809,12 @@ class HeatBudgetOptionsFlowHandler(OptionsFlowWithReload):
             vol.Required(CONF_FLOOR_AREA, default=options[CONF_FLOOR_AREA]): _number(
                 0, 1000, 1, "m²"
             ),
+            vol.Required(CONF_INITIAL_HEAT_LOSS, default=options[CONF_INITIAL_HEAT_LOSS]): _number(
+                0, 600, 1, "W/K"
+            ),
+            vol.Required(
+                CONF_INITIAL_HEAT_CAPACITY, default=options[CONF_INITIAL_HEAT_CAPACITY]
+            ): _number(0, 50, 0.5, "kWh/K"),
             self._optional(CONF_ELECTRIC_POWER_ENTITY_ID, options): _entity(
                 "sensor", device_class="power"
             ),
