@@ -126,10 +126,12 @@ WIND_MINIMUM_SENSITIVITY = 0.0015
 WIND_FACTOR_BOUNDS = (0.8, 1.5)
 # Before anything is learned: about what a flat of 80-100 m² loses per kelvin
 DEFAULT_HEAT_LOSS_KW_PER_K = 0.12
-# A starting heat loss given by hand (from a measurement or an earlier controller) is trusted
-# this much: about 20 W/K, so a few days of evidence move it but a single odd hour does not
-# (the default start is far looser, 100 W/K)
-INITIAL_HEAT_LOSS_VARIANCE = 0.0004
+# How much a starting heat loss given by hand (a measurement, an earlier controller) is trusted.
+# Each hourly fit spans a day of 500-700 kelvin hours, so this weighs the start like about two
+# days of fits: replayed on a flat's December, a start at the known 85 W/K stayed within 85-94
+# W/K while the default start jumped to 100 W/K on the first day; a start of 60 W/K reached
+# 80 W/K in three days, one of 120 W/K came down to 90 W/K in ten
+INITIAL_HEAT_LOSS_VARIANCE = 1e-7
 # Free heat: the electricity used in the house ends up as heat in it. Its mean over a week is
 # steady enough (hour by hour it only adds noise: a kettle, a washing machine draining warm
 # water); until a day of it is known the floor area gives the free heat
