@@ -11,6 +11,7 @@ from custom_components.smart_heat_budget.climate import HeatBudgetClimate
 from custom_components.smart_heat_budget.const import (
     CONF_ELECTRIC_POWER_ENTITY_ID,
     CONF_FLOOR_AREA,
+    CONF_HEAT_LOSS_COEFFICIENT,
     CONF_MAXIMUM_SETPOINT,
     CONF_MINIMUM_SETPOINT,
     CONF_OUTSIDE_POWER_ENTITY_IDS,
@@ -54,14 +55,20 @@ async def setup_climate(
     return entry, climate, coordinator
 
 
-async def test_the_budget_drives_from_the_start(hass: HomeAssistant) -> None:
+async def test_the_budget_starts_from_the_default_heat_loss(hass: HomeAssistant) -> None:
     entry, climate, _ = await setup_climate(hass)
 
-    for _ in range(12):
-        await climate.async_control_heating_loop()
+    # Not learned yet, but the blocks are dosed with the default from the first step
+    assert not climate.heat_budget.ready
+    assert climate.heat_budget.heat_loss == pytest.approx(0.12)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_fixed_heat_loss_is_ready_at_once(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass, {CONF_HEAT_LOSS_COEFFICIENT: 85})
 
     assert climate.heat_budget.ready
-    assert climate.heat_budget.heat_loss == pytest.approx(0.12)
+    assert climate.heat_budget.heat_loss == pytest.approx(0.085)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
