@@ -80,6 +80,7 @@ from .const import (
     CONF_FLOW_WAIT_MINUTES,
     CONF_FROST_PROTECTION_TEMPERATURE,
     CONF_GAS_ENERGY_CONTENT,
+    CONF_GAS_METER_ENTITY_ID,
     CONF_GAS_PRICE,
     CONF_HEAT_BUDGET_FORECAST_HOURS,
     CONF_HEAT_BUDGET_MINIMUM_BURN,
@@ -138,9 +139,11 @@ from .efficiency import EfficiencyTracker, fuel_for
 from .entity import BoilerEntity
 from .flame import BlockState
 from .flow_guard import FlowGuard, LoopTracker
+from .gas_meter import GasMeterCalibration
 from .heat_budget import FREE_HEAT_W_PER_M2, HeatBudget, HeatBudgetInputs, sun_factor
 from .helpers import convert_time_str_to_seconds, float_value, is_state_stale, state_age_seconds
 from .hot_water_schedule import HotWaterPlan, HotWaterSchedule
+from .learning_backup import async_export_learning
 from .loop_measurement import (
     LoopMeasurement,
     async_load_interrupted,
@@ -151,6 +154,7 @@ from .loop_monitor import LoopMonitor, RoomReading, estimate_water_flow
 from .manufacturers.geminox import Geminox
 from .modulation_scale import ModulationScale
 from .mould import MouldRisk, airing_advice
+from .plan_accuracy import PlanAccuracy
 from .presence import Occupancy, PresenceTracker, is_home
 from .rooms import SENSOR_TEMPERATURE_ID, wants_heat
 from .warm_weather import WarmWeatherShutdown
@@ -205,6 +209,10 @@ MODULATION_MARGIN = 10
 # A warm weather average older than this is not continued after a restart
 WARM_WEATHER_RESTORE_AGE = timedelta(hours=6)
 DISTANCE_TO_KM = {"m": 0.001, "km": 1.0, "mi": 1.609344, "ft": 0.0003048, "yd": 0.0009144}
+# A forecast hour counts for a moment this close to it
+FORECAST_MATCH_SECONDS = 3600
+# How long the last outside reading stands in for a missing one
+OUTSIDE_HOLD = timedelta(hours=6)
 # Frost protection while switched off: the flow it heats with, and the rise that ends it
 FROST_PROTECTION_SETPOINT = 30.0
 FROST_PROTECTION_HYSTERESIS = 1.0
@@ -264,6 +272,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             "heat_block_minutes",
             "flue_return_gap",
             "outside_temperature_mean",
+            "plan_accuracy",
+            "gas_meter",
             "loop_measurement_step",
         }
     )
@@ -319,6 +329,9 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         self._inputs_missing_since: datetime | None = None
         self._inputs_missing_released = False
         self._valves_open = True
+        # The last outside reading, kept through an outage
+        self._last_outside: tuple[float, datetime] | None = None
+        self._outside_source: str | None = None
         self.control_paused = False
         self.calibration: asyncio.Task[None] | None = None
         self._control_lock = asyncio.Lock()
@@ -425,6 +438,10 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         # The block setpoint, kept just above the flow the boiler settles at on minimum power
         self._block_setpoint_auto = bool(options[CONF_BLOCK_SETPOINT_AUTO])
         self.block_setpoint = BlockSetpointTuner(coordinator.minimum_setpoint, started=monotonic())
+        # The plan against the heat given, per day, and a real gas meter's check of the power
+        self.plan_accuracy = PlanAccuracy()
+        self.gas_meter = GasMeterCalibration()
+        self._gas_meter_entity_id: str | None = options[CONF_GAS_METER_ENTITY_ID] or None
         self._init_extras(coordinator, options)
 
     def _init_extras(self, coordinator: BoilerCoordinator, options: dict[str, Any]) -> None:
@@ -726,6 +743,11 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
     def _restore_extras(self, old_state: State) -> None:
         """Pick up the warm weather average, an absence and a window pause after a restart."""
         attributes = old_state.attributes
+        self.plan_accuracy.restore(attributes.get("plan_accuracy"))
+        self.gas_meter.restore(attributes.get("gas_meter"))
+        outside = float_value(attributes.get("outside_temperature"))
+        if outside is not None and attributes.get("outside_temperature_source") == "sensor":
+            self._last_outside = (outside, old_state.last_updated)
         mean = float_value(attributes.get("outside_temperature_mean"))
         if (
             self.warm_weather is not None
@@ -773,6 +795,19 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             await self._async_run_guarded("diagnostics save", self.boiler_diagnostics.async_save)
         await self._async_run_guarded("heat budget save", self.heat_budget.async_save)
 
+    async def async_export_learning(self) -> None:
+        """Write what was learned to a file in the configuration folder."""
+        await self.async_save_learning()
+        await self._async_run_guarded("flame save", self._coordinator.async_save_flame)
+        path = await async_export_learning(self.hass, self._config_entry)
+        _LOGGER.info("Exported what was learned to %s", path)
+        persistent_notification.async_create(
+            self.hass,
+            f"Saved to `{path.name}` in the configuration folder.",
+            title=f"{self._config_entry.title}: learning exported",
+            notification_id=f"{DOMAIN}_{self._config_entry.entry_id}_export",
+        )
+
     async def async_stop_control(self) -> None:
         """Wait for a running control loop and stop sending boiler commands."""
         async with self._control_lock:
@@ -818,6 +853,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             "setpoint": self._setpoint,
             "minimum_setpoint": self.minimum_setpoint_value,
             "outside_temperature": self.current_outside_temperature,
+            "outside_temperature_source": self._outside_source,
             "current_humidity": self.current_humidity,
             "valves_open": self.valves_open,
             "block": self._block_status.value,
@@ -838,6 +874,12 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             **({"mould_risk": mould} if (mould := self.mould.attributes) else {}),
             **({"airing": self.airing} if self.airing is not None else {}),
             **self.flow_guard.attributes,
+            "plan_accuracy": self.plan_accuracy.to_dict(),
+            **(
+                {"gas_meter": self.gas_meter.to_dict(), **self.gas_meter.attributes}
+                if self._gas_meter_entity_id is not None
+                else {}
+            ),
             "block_setpoint_auto": self._block_setpoint_auto and not self.learn_only,
             **self.block_setpoint.attributes,
             **self._extras_attributes(),
@@ -915,7 +957,41 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
     @property
     def current_outside_temperature(self) -> float | None:
-        """The outside temperature: the first sensor that reports, weather entities last."""
+        """The outside temperature, held for a few hours through a sensor or internet outage.
+
+        Without a reading the last one is kept, moved by what the hourly forecast expected since
+        then, for up to six hours; only then do the inputs count as missing.
+        """
+        now = dt_util.utcnow()
+        if (measured := self._measured_outside_temperature()) is not None:
+            self._last_outside = (measured, now)
+            self._outside_source = "sensor"
+            return measured
+        if self._last_outside is None or now - self._last_outside[1] > OUTSIDE_HOLD:
+            self._outside_source = None
+            return None
+        value, seen = self._last_outside
+        shift = self._forecast_shift(seen, now)
+        self._outside_source = "held" if shift is None else "forecast"
+        return round(value + (shift or 0.0), 1)
+
+    def _forecast_shift(self, since: datetime, now: datetime) -> float | None:
+        """Return how much the forecast expected the outside to change between two moments."""
+
+        def at(moment: datetime) -> float | None:
+            near = [
+                (abs((when - moment).total_seconds()), temperature)
+                for when, temperature, _ in self._weather_forecast
+                if temperature is not None
+                and abs((when - moment).total_seconds()) <= FORECAST_MATCH_SECONDS
+            ]
+            return min(near)[1] if near else None
+
+        start, end = at(since), at(now)
+        return None if start is None or end is None else end - start
+
+    def _measured_outside_temperature(self) -> float | None:
+        """Return the first outside sensor that reports, weather entities last."""
         for entity_id in sorted(self.outside_sensor_entities, key=lambda x: "sensor" not in x):
             state = self.hass.states.get(entity_id)
             if (
@@ -1199,6 +1275,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
                 self._valves_open = valves_open
 
             self._run_guarded("heat budget", self._update_heat_budget)
+            self._run_guarded("plan accuracy", self._update_plan_accuracy)
             self._block_status = (
                 self.heat_budget.status
                 if valves_open and not self._budget_overloaded
@@ -1278,6 +1355,27 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
     def learn_only(self) -> bool:
         """Return True while the boiler is only read and learned from."""
         return self._coordinator.learn_only
+
+    def _update_plan_accuracy(self) -> None:
+        coordinator = self._coordinator
+        burning = coordinator.flame_active and not coordinator.heating_hot_water
+        self.plan_accuracy.update(
+            monotonic(),
+            dt_util.now().date().isoformat(),
+            counting=True,
+            need_kw=self.heat_budget.need,
+            heat_kw=self._heating_power() * self._power_factor() if burning else 0.0,
+            error_k=self.error
+            if self.native_current_temperature is not None
+            and self.native_target_temperature is not None
+            else None,
+        )
+
+    def _power_factor(self) -> float:
+        """Return the gas meter's correction of the burner power, 1 without one."""
+        if self._gas_meter_entity_id is None:
+            return 1.0
+        return self.gas_meter.factor or 1.0
 
     def _block_state(self) -> BlockState | None:
         # Learning only, the burns follow the boiler's own thermostat, not the plan
@@ -1700,8 +1798,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             indoor=self.native_current_temperature,
             target=self.native_target_temperature,
             outdoor=self.current_outside_temperature,
-            heating_power_kw=float(self._heating_power()),
-            minimum_power_kw=float(self._minimum_power()),
+            heating_power_kw=float(self._heating_power()) * self._power_factor(),
+            minimum_power_kw=float(self._minimum_power()) * self._power_factor(),
             flame_active=coordinator.flame_active,
             hot_water_active=coordinator.heating_hot_water,
             outdoor_forecast=sum(temperatures) / len(temperatures) if temperatures else None,
@@ -2152,6 +2250,12 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             hot_water_mode=coordinator.hot_water_active or hot_water,
         )
         self._complete_daily_summary()
+        if self._gas_meter_entity_id is not None:
+            self.gas_meter.update(
+                today.isoformat(),
+                meter_m3=readings.gas_meter_m3(self.hass, self._gas_meter_entity_id),
+                estimate_m3=float(self.boiler_stats.totals["gas_m3"]),
+            )
 
         self._flow_sample = self._sample_water_flow(settled=settled, heat=heat)
         self._update_loop_monitor(now)

@@ -13,7 +13,51 @@ restore_from_sat_export:
           integration: smart_heat_budget
     file:
       required: true
-      example: sat_export_salon_20261212_2130.json
+      example: smart_heat_budget_export_heating_20261213_1300.json
+      selector:
+        text:
+    force:
+      required: true
+      default: false
+      selector:
+        boolean:
+    parts:
+      required: false
+      default:
+        - heat_budget
+        - flame
+        - boiler_stats
+        - boiler_diagnostics
+        - mould
+        - block_setpoint
+      selector:
+        select:
+          multiple: true
+          translation_key: restore_parts
+          options:
+            - heat_budget
+            - flame
+            - boiler_stats
+            - boiler_diagnostics
+            - mould
+            - block_setpoint
+
+export_learning:
+  target:
+    entity:
+      domain: climate
+      integration: smart_heat_budget
+
+restore_learning:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: smart_heat_budget
+    file:
+      required: true
+      example: smart_heat_budget_export_heating_20261213_1300.json
       selector:
         text:
     force:

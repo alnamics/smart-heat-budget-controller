@@ -50,6 +50,7 @@ from .const import (
     CONF_FLOW_WAIT_MINUTES,
     CONF_FROST_PROTECTION_TEMPERATURE,
     CONF_GAS_ENERGY_CONTENT,
+    CONF_GAS_METER_ENTITY_ID,
     CONF_GAS_PRICE,
     CONF_HEAT_BUDGET_FORECAST_HOURS,
     CONF_HEAT_BUDGET_MINIMUM_BURN,
@@ -920,7 +921,10 @@ class HeatBudgetOptionsFlowHandler(OptionsFlowWithReload):
     async def async_step_boiler(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return await self._save(
-                user_input, (CONF_LAST_SERVICE_DATE,) if self._takes_setpoint else ()
+                user_input,
+                (CONF_GAS_METER_ENTITY_ID, CONF_LAST_SERVICE_DATE)
+                if self._takes_setpoint
+                else (CONF_GAS_METER_ENTITY_ID,),
             )
 
         options = self._options()
@@ -963,6 +967,9 @@ class HeatBudgetOptionsFlowHandler(OptionsFlowWithReload):
             schema[
                 vol.Required(CONF_GAS_ENERGY_CONTENT, default=options[CONF_GAS_ENERGY_CONTENT])
             ] = _number(5, 30, 0.1, "kWh/m³")
+        schema[self._optional(CONF_GAS_METER_ENTITY_ID, options)] = _entity(
+            "sensor", device_class="gas"
+        )
         if self._takes_setpoint:
             schema[vol.Required(CONF_GAS_PRICE, default=options[CONF_GAS_PRICE])] = _number(
                 0, 50, 0.01

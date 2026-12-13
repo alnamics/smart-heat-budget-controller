@@ -11,8 +11,14 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
 
-from .const import DOMAIN, SERVICE_MEASURE_LOOPS, SERVICE_RESTORE_FROM_SAT_EXPORT
-from .sat_restore import (
+from .const import (
+    DOMAIN,
+    SERVICE_EXPORT_LEARNING,
+    SERVICE_MEASURE_LOOPS,
+    SERVICE_RESTORE_FROM_SAT_EXPORT,
+    SERVICE_RESTORE_LEARNING,
+)
+from .learning_backup import (
     RESTORABLE,
     ExportError,
     async_restore_from_export,
@@ -51,6 +57,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=None,
         func="async_measure_loops",
     )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_EXPORT_LEARNING,
+        entity_domain=CLIMATE_DOMAIN,
+        schema=None,
+        func="async_export_learning",
+    )
 
     async def async_restore(call: ServiceCall) -> ServiceResponse:
         # What was learned here is replaced, so nothing happens without an explicit yes
@@ -74,10 +88,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         parts: list[JsonValueType] = [*restored]
         return {"restored": parts, "exported_at": str(export.get("exported_at"))}
 
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_RESTORE_FROM_SAT_EXPORT,
-        async_restore,
-        schema=RESTORE_SCHEMA,
-        supports_response=SupportsResponse.OPTIONAL,
-    )
+    # The SAT name stays for the files and automations that use it
+    for name in (SERVICE_RESTORE_LEARNING, SERVICE_RESTORE_FROM_SAT_EXPORT):
+        hass.services.async_register(
+            DOMAIN,
+            name,
+            async_restore,
+            schema=RESTORE_SCHEMA,
+            supports_response=SupportsResponse.OPTIONAL,
+        )

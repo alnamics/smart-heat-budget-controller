@@ -10,7 +10,7 @@ from homeassistant.helpers.storage import Store
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smart_heat_budget.const import CONF_MINIMUM_SETPOINT, DOMAIN
-from custom_components.smart_heat_budget.sat_restore import (
+from custom_components.smart_heat_budget.learning_backup import (
     ExportError,
     export_path,
     read_export,
@@ -149,3 +149,48 @@ def test_only_the_configuration_folder_is_read(tmp_path: Path) -> None:
         export_path(str(tmp_path), "../secrets.yaml")
     with pytest.raises(ExportError):
         export_path(str(tmp_path), "folder/sat_export.json")
+
+
+async def test_an_export_of_its_own_learning_restores(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    budget: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.heat_budget")
+
+    await hass.services.async_call(
+        DOMAIN,
+        "export_learning",
+        {"entity_id": entry.runtime_data.climate.entity_id},
+        blocking=True,
+    )
+
+    def exports() -> list[str]:
+        folder = Path(hass.config.config_dir)
+        return [path.name for path in folder.glob(f"{DOMAIN}_export_*.json")]
+
+    names = await hass.async_add_executor_job(exports)
+    assert len(names) == 1
+    exported = await hass.async_add_executor_job(
+        Path(hass.config.path(names[0])).read_text, "utf-8"
+    )
+    export = json.loads(exported)
+    assert export["format"] == "smart-heat-budget-learning"
+    assert "device" not in export["data"]
+    assert "heat_budget" in export["stores"]
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        "restore_learning",
+        {
+            "config_entry_id": entry.entry_id,
+            "file": names[0],
+            "force": True,
+            "parts": ["heat_budget"],
+        },
+        blocking=True,
+        return_response=True,
+    )
+    await hass.async_block_till_done()
+
+    assert response is not None
+    assert response["restored"] == ["heat_budget"]
+    assert await budget.async_load() == export["stores"]["heat_budget"]
+    assert await hass.config_entries.async_unload(entry.entry_id)

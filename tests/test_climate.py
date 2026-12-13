@@ -1,5 +1,6 @@
 """Tests for the one control path: blocks at minimum power, modulation when overloaded."""
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import PropertyMock, patch
 
@@ -7,6 +8,7 @@ import pytest
 from homeassistant.components.climate import HVACAction, HVACMode
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.smart_heat_budget.climate import HeatBudgetClimate
@@ -240,4 +242,31 @@ async def test_cut_short_blocks_raise_the_block_setpoint(hass: HomeAssistant) ->
     # Kept for the next start without a reload
     assert entry.options[CONF_MINIMUM_SETPOINT] == 34
     assert entry.state is ConfigEntryState.LOADED
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_the_outside_temperature_is_held_through_an_outage(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass)
+    assert climate.current_outside_temperature == -5.0
+
+    hass.states.async_set("sensor.test_outside_sensor", "unavailable")
+    assert climate.current_outside_temperature == -5.0
+    assert climate._outside_source == "held"
+    assert "inputs_missing" not in climate.control_problems
+
+    later = dt_util.utcnow() + timedelta(hours=7)
+    with patch("custom_components.smart_heat_budget.climate.dt_util.utcnow", return_value=later):
+        assert climate.current_outside_temperature is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_the_plan_accuracy_sensor_follows_the_day(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass)
+
+    await climate.async_control_heating_loop()
+    await climate.async_control_heating_loop()
+
+    state = hass.states.get("sensor.mock_title_plan_accuracy")
+    assert state is not None
+    assert climate.plan_accuracy.day is not None
     assert await hass.config_entries.async_unload(entry.entry_id)

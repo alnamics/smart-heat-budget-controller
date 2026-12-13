@@ -46,11 +46,12 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   cut-short block burns and lowered towards a plateau well below it; a change is written to the
   entry's options without a reload.
 - `rooms.py`: whether a room thermostat's valve is open.
-- `sat_restore.py`: nothing is taken from SAT by itself, the budget learns from scratch. Only
-  the `restore_from_sat_export` action (`services.py`), with a file named by hand and `force`
-  set, puts chosen parts of the file SAT's `export_learning` action wrote back into an entry:
-  it unloads the entry first, so the unload's own save does not overwrite the restored stores,
-  then sets it up again.
+- `learning_backup.py`: the `export_learning` action writes the stores and settings to a file
+  (gateway address left out). Nothing is taken from SAT by itself; only `restore_learning`
+  (also registered as `restore_from_sat_export`), with a file named by hand and `force` set,
+  puts chosen parts of such a file or of SAT's export back into an entry: it unloads the entry
+  first, so the unload's own save does not overwrite the restored stores, then sets it up
+  again.
 - `sensor.py`, `binary_sensor.py`, `button.py`, `number.py`, `serial/sensor.py`,
   `serial/binary_sensor.py`: the entities.
 - `config_flow.py`: setup (connection, sensors, house: floor area, starting heat loss and

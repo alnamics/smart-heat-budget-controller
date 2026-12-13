@@ -293,6 +293,7 @@
           "minimum_consumption": "Zużycie gazu na minimalnej mocy",
           "maximum_consumption": "Zużycie gazu na maksymalnej mocy",
           "gas_energy_content": "Ciepło z metra sześciennego gazu",
+          "gas_meter_entity_id": "Licznik gazu",
           "gas_price": "Cena gazu za metr sześcienny",
           "last_service_date": "Ostatni przegląd kotła",
           "service_interval": "Odstęp między przeglądami (miesiące)"
@@ -304,6 +305,7 @@
           "screed_maximum_temperature": "Zasilanie powyżej tej wartości przez 3 minuty zgłasza problem w Naprawach. 0 wyłącza.",
           "condensing_boiler": "Do szacowania sprawności bez czujnika temperatury spalin.",
           "gas_energy_content": "Około 10,2 kWh/m³ dla gazu ziemnego, 24 dla propanu. Używane do szacowania gazu, ciepła i przepływu wody.",
+          "gas_meter_entity_id": "Prawdziwy licznik gazu (narastający, m³): z ostatniego tygodnia jego zużycie wobec szacowanego koryguje moc palnika, z którą budżet ciepła planuje i się uczy (0,7-1,3, po 3 dniach).",
           "gas_price": "Z dystrybucją, w Twojej walucie. 0 wyłącza czujnik kosztów.",
           "last_service_date": "W Naprawach pojawi się przypomnienie o kolejnym przeglądzie."
         }
@@ -408,8 +410,34 @@
       "description": "Mierzy przepływ wody w każdej pętli: wyłącza termostaty pokojowe i otwiera je po kolei, gdy palnik pracuje na minimalnej mocy. Około 15 minut na pomieszczenie; potem termostaty wracają do poprzednich ustawień, a wynik przychodzi jako powiadomienie."
     },
     "restore_from_sat_export": {
-      "name": "Przywróć z eksportu SAT",
+      "name": "Przywróć z eksportu SAT (to samo co Przywróć naukę)",
       "description": "Tylko awaryjnie: przywraca wybrane części tego, czego nauczył się SAT, z pliku zapisanego jego akcją export_learning. Termostat jest przeładowywany; to, czego sam się nauczył w tych częściach, zostaje zastąpione.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Termostat",
+          "description": "Wpis, do którego przywrócić."
+        },
+        "file": {
+          "name": "Plik",
+          "description": "Nazwa pliku eksportu w folderze konfiguracji."
+        },
+        "force": {
+          "name": "Wymuś",
+          "description": "Musi być włączone: wybrane części tego, czego integracja się nauczyła, zostaną zastąpione."
+        },
+        "parts": {
+          "name": "Części",
+          "description": "Co przywrócić; bez wyboru wszystko."
+        }
+      }
+    },
+    "export_learning": {
+      "name": "Eksportuj naukę",
+      "description": "Zapisuje to, czego integracja się nauczyła (budżet ciepła, historia płomienia, liczniki, diagnostyka kotła, ryzyko pleśni), i ustawienia do pliku w folderze konfiguracji, bez adresu bramki: kopia dla restore_learning."
+    },
+    "restore_learning": {
+      "name": "Przywróć naukę",
+      "description": "Przywraca wybrane części nauki z eksportu: pliku z export_learning tej integracji albo z SAT. Termostat jest przeładowywany; to, czego sam się nauczył w tych częściach, zostaje zastąpione.",
       "fields": {
         "config_entry_id": {
           "name": "Termostat",
@@ -838,6 +866,9 @@
       },
       "daily_summary": {
         "name": "Wczorajszy bilans"
+      },
+      "plan_accuracy": {
+        "name": "Dokładność planu"
       }
     },
     "button": {
@@ -878,7 +909,7 @@
       "message": "Pliku {file} nie ma w folderze konfiguracji."
     },
     "export_invalid": {
-      "message": "{file} nie jest eksportem nauki SAT."
+      "message": "{file} nie jest eksportem nauki."
     },
     "export_outside_config": {
       "message": "Podaj tylko nazwę pliku w folderze konfiguracji."

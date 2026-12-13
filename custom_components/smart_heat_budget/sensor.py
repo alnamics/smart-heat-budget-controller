@@ -104,6 +104,7 @@ async def async_setup_entry(
         [
             HeatNeedSensor(coordinator, _config_entry, climate),
             HeatLossSensor(coordinator, _config_entry, climate),
+            PlanAccuracySensor(coordinator, _config_entry, climate),
         ]
     )
     if (
@@ -409,6 +410,34 @@ class HeatLossSensor(ClimateBoundEntity, SensorEntity):
         budget = self._climate.heat_budget
         self._attr_native_value = round(budget.heat_loss * 1000)
         self._attr_extra_state_attributes = {"ready": budget.ready}
+
+
+class PlanAccuracySensor(ClimateBoundEntity, SensorEntity):
+    """How far the room was from its target on average yesterday; the plan against the heat."""
+
+    _attr_translation_key = "plan_accuracy"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "K"
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:target"
+
+    def __init__(
+        self, coordinator: BoilerCoordinator, config_entry: ConfigEntry, climate: HeatBudgetClimate
+    ) -> None:
+        super().__init__(coordinator, config_entry, climate)
+
+        self._attr_unique_id = f"{config_entry.entry_id}-plan-accuracy"
+
+    @override
+    def _update_attrs(self) -> None:
+        accuracy = self._climate.plan_accuracy
+        yesterday = accuracy.yesterday or {}
+        self._attr_native_value = yesterday.get("mean_absolute_error_k")
+        self._attr_extra_state_attributes = {
+            "yesterday": yesterday or None,
+            "today": accuracy.summary(),
+        }
 
 
 TOTAL_SENSORS: dict[str, tuple[SensorDeviceClass | None, str | None, int]] = {

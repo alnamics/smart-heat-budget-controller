@@ -161,6 +161,18 @@ def water_meter_litres(hass: HomeAssistant, entity_id: str | None) -> float | No
     return VolumeConverter.convert(value, unit, UnitOfVolume.LITERS)
 
 
+def gas_meter_m3(hass: HomeAssistant, entity_id: str | None) -> float | None:
+    """Return the total of a gas meter in cubic metres."""
+    if entity_id is None or not entity_id or (state := hass.states.get(entity_id)) is None:
+        return None
+    if (value := float_value(state.state)) is None:
+        return None
+    unit = str(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or "")
+    if unit not in {member.value for member in UnitOfVolume}:
+        return None
+    return VolumeConverter.convert(value, unit, UnitOfVolume.CUBIC_METERS)
+
+
 def device_humidity(hass: HomeAssistant, entity_id: str) -> float | None:
     """Return the humidity a room thermostat reports as a sensor of its own device.
 
