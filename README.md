@@ -39,6 +39,9 @@ Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
   measurement; gas, heat, efficiency and daily summaries; a service report.
 - **Connections**: OpenTherm Gateway (serial, network or MQTT), EMS-ESP, ESPHome OpenTherm, an
   on/off switch.
+- **Robust and checkable**: the outside temperature held through an outage, a backup of what
+  was learned, a daily plan accuracy sensor, a gas meter check of the burner power, a dashboard
+  card and blueprints for alerts and a morning summary.
 - English and Polish.
 
 ## Documentation
@@ -50,6 +53,7 @@ Dietrich Lumea (Baxi Nuvola Duo-tec platform) through an OpenTherm Gateway.
 - [Entities](docs/en/entities.md)
 - [Monitoring and repairs](docs/en/monitoring.md)
 - [Actions](docs/en/actions.md)
+- [Dashboard and notifications](docs/en/dashboard.md)
 - [Troubleshooting](docs/en/troubleshooting.md)
 
 ## Installation

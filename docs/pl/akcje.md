@@ -22,30 +22,47 @@ target:
   entity_id: climate.heating
 ```
 
-## Przywrócenie z eksportu SAT
+## Eksport nauki
 
-`smart_heat_budget.restore_from_sat_export`: tylko awaryjnie.
+`smart_heat_budget.export_learning`, cel: termostat.
 
-Przywraca wybrane części tego, czego nauczył się SAT, z pliku zapisanego w folderze konfiguracji
-przez jego akcję `sat.export_learning`. Bez `force: true` nic się nie dzieje; przyjmowana jest
-tylko nazwa pliku w folderze konfiguracji. Wpis jest wyładowywany, części zapisywane, a potem wpis
-jest uruchamiany ponownie, więc jego własny stan nie nadpisze przywróconego. To, czego integracja
-sama się nauczyła w tych częściach, zostaje zastąpione.
+Zapisuje to, czego integracja się nauczyła (budżet ciepła, historię płomienia, liczniki,
+diagnostykę kotła, ryzyko pleśni), i ustawienia z nastawą bloku do pliku
+`smart_heat_budget_export_<nazwa>_<data>.json` w folderze konfiguracji. Adres bramki jest
+pomijany. Powiadomienie podaje nazwę pliku. Zachowaj go jako kopię przed reinstalacją,
+przeniesieniem na inny serwer albo aktualizacją.
+
+```yaml
+action: smart_heat_budget.export_learning
+target:
+  entity_id: climate.heating
+```
+
+## Przywrócenie nauki
+
+`smart_heat_budget.restore_learning`: na wypadek awarii albo przeprowadzki.
+
+Przywraca wybrane części eksportu: własnego (`export_learning`) albo z SAT
+(`sat.export_learning`). Bez `force: true` nic się nie dzieje; przyjmowana jest tylko nazwa
+pliku w folderze konfiguracji. Wpis jest wyładowywany, części zapisywane, a potem wpis jest
+uruchamiany ponownie, więc jego własny stan nie nadpisze przywróconego. To, czego integracja sama
+się nauczyła w tych częściach, zostaje zastąpione. `restore_from_sat_export` to ta sama akcja pod
+wcześniejszą nazwą.
 
 | Pole | Znaczenie |
 |---|---|
 | `config_entry_id` | Wpis, do którego przywrócić (wybór w interfejsie). |
-| `file` | Nazwa pliku eksportu, np. `sat_export_salon_20261212_2130.json`. |
+| `file` | Nazwa pliku eksportu. |
 | `force` | Musi być `true`. |
 | `parts` | Dowolne z `heat_budget` (straty, pojemność, obce ciepło, słońce, wiatr, całka), `flame` (historia paleń, blokada zapłonu), `boiler_stats` (liczniki), `boiler_diagnostics`, `mould`, `block_setpoint`; bez wyboru wszystkie. |
 
 ```yaml
-action: smart_heat_budget.restore_from_sat_export
+action: smart_heat_budget.restore_learning
 data:
   config_entry_id: 01JXXXXXXXXXXXXXXXXXXXXXXX
-  file: sat_export_salon_20261212_2130.json
+  file: smart_heat_budget_export_ogrzewanie_20261213_1300.json
   force: true
-  parts: [heat_budget]
+  parts: [heat_budget, block_setpoint]
 response_variable: restored
 ```
 

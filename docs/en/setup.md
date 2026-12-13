@@ -87,7 +87,7 @@ The controller takes nothing from SAT by itself: it is set up by hand and learns
 To go back, disable this entry and enable SAT again; SAT's own files were never changed.
 
 If the new learning goes wrong, chosen parts of the export can be put back with the
-[`restore_from_sat_export`](actions.md#restore-from-a-sat-export) action.
+[`restore_learning`](actions.md#restore-learning) action.
 
 ## Removing
 

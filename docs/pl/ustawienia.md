@@ -78,6 +78,7 @@ przestał działać.
 | Kocioł kondensacyjny | wł. | Do szacowania sprawności bez czujnika spalin. |
 | Zużycie gazu na minimalnej / maksymalnej mocy | 0 m³/h | Do szacowania gazu i mocy, gdy kocioł jej nie podaje. |
 | Ciepło z metra sześciennego gazu | 10,2 kWh/m³ | Około 24 dla propanu. |
+| Licznik gazu | brak | Prawdziwy licznik gazu (narastający, m³). Z ostatniego tygodnia jego zużycie wobec szacowanego koryguje moc palnika, z którą budżet planuje i się uczy (0,7–1,3, po 3 dniach). |
 | Cena gazu za metr sześcienny | 0 | Z dystrybucją, w Twojej walucie. 0 wyłącza czujnik kosztu. |
 | Ostatni przegląd kotła | brak | W Naprawach pojawi się przypomnienie o kolejnym. |
 | Odstęp między przeglądami | 12 miesięcy | |

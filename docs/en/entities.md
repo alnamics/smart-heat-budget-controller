@@ -30,7 +30,9 @@ Main attributes:
 | `flow_guard_sets`, `flow_guard_waits`, `flow_guard_ignition_rise` | The flow guard. |
 | `boiler_flame_timing`, `flame_losses_24h` | Mean burn length, flame losses in a day. |
 | `boiler_temperature_derivative`, `boiler_temperature_tracking`, `boiler_temperature_cold` | The flow temperature tracker. |
-| `outside_temperature`, `current_humidity`, `error` | Inputs; `error` is target minus room. |
+| `outside_temperature`, `outside_temperature_source`, `current_humidity`, `error` | Inputs; the outside source is `sensor`, `held` or `forecast`; `error` is target minus room. |
+| `plan_accuracy` | The day so far and yesterday (also on the *Plan accuracy* sensor). |
+| `gas_meter_factor`, `gas_meter_days`, `gas_meter_last_day` | The gas meter's correction of the burner power. |
 | `pressure_trend_bar_per_week`, `flue_return_gap`, `cylinder_drop_at_heating_start`, `active_issues` | Boiler diagnostics. |
 | `mould_risk`, `airing` | Mould risk and airing advice per room. |
 | `outside_temperature_mean`, `warm_weather_shutdown` | Warm weather shutdown. |
@@ -44,6 +46,7 @@ Main attributes:
 |---|---|---|
 | Heat need | always | The heat the budget works out now (kW); credit and block minutes as attributes. |
 | Heat loss of the house | always | Learned H (W/K); `ready` attribute. |
+| Plan accuracy | always | Yesterday's mean absolute room deviation from the target (K); `yesterday` and `today`: heat planned and given, their share, mean and largest deviation, heating hours. |
 | Error value | always | Target minus room temperature. |
 | Flame status | always | Healthy, idle, stuck on, stuck off, blocks cut short, short cycling, not enough data. |
 | Boiler status | always | Hot water, preheating, heating up, at or near the setpoint, cooling down, anti-cycling, pump starting, waiting for the flame, idle, … |

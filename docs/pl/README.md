@@ -11,8 +11,9 @@
 5. [Encje](encje.md): termostat, jego atrybuty, czujniki, czujniki binarne, przyciski.
 6. [Monitoring i naprawy](monitoring.md): diagnostyka kotła, zgłoszenia w Naprawach, pleśń
    i wietrzenie, pętle pokojowe, gaz i sprawność.
-7. [Akcje](akcje.md): pomiar pętli, przywracanie z eksportu SAT.
-8. [Rozwiązywanie problemów](problemy.md).
+7. [Akcje](akcje.md): pomiar pętli, eksport i przywracanie nauki.
+8. [Pulpit i powiadomienia](pulpit.md): karta i dwa blueprinty.
+9. [Rozwiązywanie problemów](problemy.md).
 
 [Raport z testów](../sat-mpx/pl/README.md) opisuje, co pokazały kocioł, podłoga i budżet ciepła,
 gdy metoda powstawała w forku SAT MPX.

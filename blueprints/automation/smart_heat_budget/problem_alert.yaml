@@ -1,0 +1,43 @@
+blueprint:
+  name: Smart Heat Budget Controller – problem alert
+  description: >-
+    Sends a message when the controller stops controlling the boiler, or when the boiler or its
+    flame reports a problem, for longer than the chosen time. The message says which problem.
+  domain: automation
+  source_url: https://github.com/alnamics/smart-heat-budget-controller/blob/main/blueprints/automation/smart_heat_budget/problem_alert.yaml
+  input:
+    problem_sensors:
+      name: Problem sensors
+      description: Heating control, Boiler health and Flame health of the controller.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: smart_heat_budget
+              domain: binary_sensor
+    duration:
+      name: For at least
+      default:
+        minutes: 5
+      selector:
+        duration:
+    notify:
+      name: Send with
+      description: "The action that sends the message; the text is in {{ message }}."
+      selector:
+        action:
+
+mode: queued
+
+triggers:
+  - trigger: state
+    entity_id: !input problem_sensors
+    to: "on"
+    for: !input duration
+
+variables:
+  problems: "{{ state_attr(trigger.entity_id, 'problems') or [] }}"
+  message: >-
+    {{ trigger.to_state.name }}: problem since {{ as_local(trigger.to_state.last_changed).strftime('%H:%M') }}{% if problems %} ({{ problems | join(', ') }}){% endif %}.
+
+actions: !input notify

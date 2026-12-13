@@ -1,0 +1,51 @@
+blueprint:
+  name: Smart Heat Budget Controller – morning summary
+  description: >-
+    Sends yesterday's gas, heat, burner starts, room temperatures and how well the plan held the
+    room, every morning at the chosen time.
+  domain: automation
+  source_url: https://github.com/alnamics/smart-heat-budget-controller/blob/main/blueprints/automation/smart_heat_budget/daily_summary.yaml
+  input:
+    summary_sensor:
+      name: Yesterday's summary
+      selector:
+        entity:
+          filter:
+            - integration: smart_heat_budget
+              domain: sensor
+    accuracy_sensor:
+      name: Plan accuracy
+      selector:
+        entity:
+          filter:
+            - integration: smart_heat_budget
+              domain: sensor
+    time:
+      name: At
+      default: "07:30:00"
+      selector:
+        time:
+    notify:
+      name: Send with
+      description: "The action that sends the message; the text is in {{ message }}."
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  summary_sensor: !input summary_sensor
+  accuracy_sensor: !input accuracy_sensor
+  day: "{{ states[summary_sensor].attributes if states[summary_sensor] is defined else {} }}"
+  plan: "{{ state_attr(accuracy_sensor, 'yesterday') or {} }}"
+  message: >-
+    Yesterday: {{ states(summary_sensor) }} m³ gas{% if day.heating_kwh is defined %}, {{ day.heating_kwh }} kWh heating{% endif %}{% if day.burner_starts is defined %}, {{ day.burner_starts }} burner starts{% endif %}.
+    {% if day.room_mean is defined %}Room {{ day.room_min }}–{{ day.room_max }} °C (mean {{ day.room_mean }}){% if day.outdoor_mean is defined %}, outside {{ day.outdoor_mean }} °C{% endif %}.{% endif %}
+    {% if plan %}Plan: room off target by {{ plan.mean_absolute_error_k }} K on average, {{ plan.delivered_kwh }} of {{ plan.planned_kwh }} kWh given.{% endif %}
+    {% if day.issues %}Issues: {{ day.issues | join(', ') }}.{% endif %}
+
+actions: !input notify

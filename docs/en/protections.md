@@ -56,6 +56,9 @@ The thermostat then shows *idle* with `heating_kept_on: true`.
   forecast) is at or above the threshold, central heating stays off; it comes back 2 K below.
 - **Windows**: contact sensors or detection from a temperature drop pause the heating (Activity
   preset) and restore the target afterwards.
+- **Outside temperature outage** (a sensor down, the internet gone for a weather entity): the
+  last reading is kept, moved by what the hourly forecast expected since, for up to 6 hours
+  (`outside_temperature_source`: `held` or `forecast`). Put a local outside sensor first.
 - **Inputs missing**: without the room, target or outside temperature the last setpoint is kept
   for 10 minutes, then the boiler is handed back to its own thermostat.
 

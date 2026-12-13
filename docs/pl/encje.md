@@ -30,7 +30,9 @@ Najważniejsze atrybuty:
 | `flow_guard_sets`, `flow_guard_waits`, `flow_guard_ignition_rise` | Strażnik przepływu. |
 | `boiler_flame_timing`, `flame_losses_24h` | Średnia długość palenia, zgaśnięcia płomienia w dobę. |
 | `boiler_temperature_derivative`, `boiler_temperature_tracking`, `boiler_temperature_cold` | Śledzenie temperatury zasilania. |
-| `outside_temperature`, `current_humidity`, `error` | Dane wejściowe; `error` to cel minus pokój. |
+| `outside_temperature`, `outside_temperature_source`, `current_humidity`, `error` | Dane wejściowe; źródło temperatury zewnętrznej to `sensor`, `held` albo `forecast`; `error` to cel minus pokój. |
+| `plan_accuracy` | Dzień do tej pory i wczoraj (także na czujniku *Dokładność planu*). |
+| `gas_meter_factor`, `gas_meter_days`, `gas_meter_last_day` | Korekta mocy palnika z licznika gazu. |
 | `pressure_trend_bar_per_week`, `flue_return_gap`, `cylinder_drop_at_heating_start`, `active_issues` | Diagnostyka kotła. |
 | `mould_risk`, `airing` | Ryzyko pleśni i porady o wietrzeniu dla pokoi. |
 | `outside_temperature_mean`, `warm_weather_shutdown` | Wyłączenie w ciepłe dni. |
@@ -44,6 +46,7 @@ Najważniejsze atrybuty:
 |---|---|---|
 | Zapotrzebowanie na ciepło | zawsze | Ciepło liczone teraz przez budżet (kW); kredyt i minuty bloku w atrybutach. |
 | Straty ciepła domu | zawsze | Nauczone H (W/K); atrybut `ready`. |
+| Dokładność planu | zawsze | Wczorajsze średnie bezwzględne odchylenie pokoju od celu (K); `yesterday` i `today`: ciepło zaplanowane i oddane, ich stosunek, średnie i największe odchylenie, godziny grzania. |
 | Odchyłka temperatury | zawsze | Cel minus temperatura w pokoju. |
 | Stan płomienia | zawsze | W porządku, bezczynny, zawieszony wł., zawieszony wył., bloki przerywane, taktowanie, za mało danych. |
 | Stan kotła | zawsze | Ciepła woda, rozgrzewanie, nagrzewanie, na nastawie lub blisko, stygnięcie, blokada, rozruch pompy, czekanie na płomień, bezczynny, … |

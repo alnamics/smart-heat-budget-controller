@@ -64,6 +64,21 @@ tyle suche, że zabierze wilgoć; wymienia pokoje i o ile powietrze by przeschł
 - **Sygnatura energetyczna**: gaz na stopniodzień, tydzień wobec poprzednich tygodni; za nią stoi
   zgłoszenie *Zużycie gazu wzrosło*.
 
+## Dokładność planu
+
+Czujnik *Dokładność planu* zamyka każdą dobę o północy: ciepło zaplanowane przez budżet wobec
+ciepła oddanego przez palnik na ogrzewanie oraz o ile pokój odbiegał od celu (średnio, średnio
+bezwzględnie, najbardziej). Pokój średnio w granicach 0,1–0,3 K od celu przy cieple oddanym
+bliskim planu oznacza, że budżet zna dom; stosunek wyraźnie powyżej 1 przy za ciepłym pokoju albo
+poniżej 1 przy za zimnym oznacza, że jeszcze się uczy albo coś się zmieniło.
+
+## Licznik gazu
+
+Z prawdziwym licznikiem gazu (ustawienia Kotła) sterownik porównuje dzień po dniu gaz z licznika
+z gazem szacowanym z palnika. Z ostatniego tygodnia (co najmniej 3 dni po 0,5 m³ lub więcej)
+stosunek, w granicach 0,7–1,3, skaluje moc palnika, z którą budżet ciepła planuje i się uczy.
+Wyzerowanie licznika zaczyna nową dobę.
+
 ## Raport dla serwisu
 
 Przycisk *Raport dla serwisu* zbiera w jednym powiadomieniu to, co sterownik zliczył i zauważył,

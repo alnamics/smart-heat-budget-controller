@@ -86,7 +86,7 @@ Integracja niczego nie bierze z SAT sama: konfigurujesz ją ręcznie, a dom pozn
 Powrót: wyłącz ten wpis i włącz z powrotem SAT; jego pliki nigdy nie były zmieniane.
 
 Gdyby nowa nauka poszła źle, wybrane części eksportu przywraca akcja
-[`restore_from_sat_export`](akcje.md#przywrócenie-z-eksportu-sat).
+[`restore_learning`](akcje.md#przywrócenie-nauki).
 
 ## Usuwanie
 

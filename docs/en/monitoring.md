@@ -63,6 +63,21 @@ and how much drier the air would get.
 - **Energy signature**: gas per degree day, week against the weeks before; behind the *Gas use
   went up* issue.
 
+## Plan accuracy
+
+The *Plan accuracy* sensor closes each day at midnight: the heat the budget planned against the
+heat the burner gave for space heating, and how far the room was from its target (mean, mean
+absolute, largest). A room within 0.1–0.3 K on average with the heat given close to the plan
+means the budget knows the house; a large share above 1 with a warm room, or below 1 with a cold
+one, means it is still learning or something changed.
+
+## Gas meter
+
+With a real gas meter (Boiler settings) the controller compares, day by day, the gas the meter
+counted with the gas estimated from the burner. Over the last week (at least 3 days with 0.5 m³
+or more) the ratio, kept within 0.7–1.3, scales the burner power the heat budget plans and
+learns with. A meter reset starts a fresh day.
+
 ## Service report
 
 The *Service report* button puts what the controller counted and noticed into one notification

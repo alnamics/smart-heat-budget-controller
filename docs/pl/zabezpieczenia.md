@@ -60,6 +60,9 @@ Termostat pokazuje wtedy *bezczynny* z `heating_kept_on: true`.
   godzin) osiągnie próg, ogrzewanie jest wyłączone; wraca 2 K niżej.
 - **Okna**: czujniki otwarcia albo wykrywanie po spadku temperatury wstrzymują grzanie (preset
   Aktywność) i przywracają cel po zamknięciu.
+- **Awaria temperatury zewnętrznej** (czujnik nie działa, brak internetu dla encji pogody):
+  ostatni odczyt jest trzymany, przesuwany o zmianę z prognozy godzinowej, do 6 godzin
+  (`outside_temperature_source`: `held` albo `forecast`). Jako pierwszy wpisz lokalny czujnik.
 - **Brak danych**: bez temperatury w pokoju, celu albo temperatury zewnętrznej ostatnia nastawa
   jest trzymana 10 minut, potem kocioł wraca do swojego termostatu.
 

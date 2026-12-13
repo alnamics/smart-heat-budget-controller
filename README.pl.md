@@ -41,6 +41,9 @@ na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gatew
   dla serwisu.
 - **Połączenia**: OpenTherm Gateway (port szeregowy, sieć albo MQTT), EMS-ESP, ESPHome
   OpenTherm, przełącznik wł./wył.
+- **Odporność i kontrola**: temperatura zewnętrzna trzymana przy awarii, kopia zapasowa nauki,
+  dzienny czujnik dokładności planu, korekta mocy palnika z licznika gazu, karta na pulpit
+  i blueprinty alertów oraz porannego podsumowania.
 - Po polsku i angielsku.
 
 ## Dokumentacja
@@ -52,6 +55,7 @@ na kotle De Dietrich Lumea (platforma Baxi Nuvola Duo-tec) przez OpenTherm Gatew
 - [Encje](docs/pl/encje.md)
 - [Monitoring i naprawy](docs/pl/monitoring.md)
 - [Akcje](docs/pl/akcje.md)
+- [Pulpit i powiadomienia](docs/pl/pulpit.md)
 - [Rozwiązywanie problemów](docs/pl/problemy.md)
 
 ## Instalacja
