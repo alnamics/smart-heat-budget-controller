@@ -2,7 +2,7 @@
 
 import pytest
 
-from custom_components.smart_heat_budget.gas_meter import GasMeterCalibration
+from custom_components.smart_heat_budget.gas_meter import GasMeterCalibration, ManualGasReadings
 
 
 def days(calibration: GasMeterCalibration, count: int, *, real: float, estimate: float) -> None:
@@ -50,3 +50,40 @@ def test_it_survives_a_restart() -> None:
 
     assert restored.factor == calibration.factor
     assert restored.attributes == calibration.attributes
+
+
+DAY = 86400.0
+
+
+def test_two_readings_days_apart_give_the_factor() -> None:
+    readings = ManualGasReadings()
+    readings.add(0, meter_m3=1000.0, estimate_m3=50.0)
+    readings.add(DAY, meter_m3=1003.0, estimate_m3=52.5)
+    # One day and 3 m³ apart: too close to compare
+    assert readings.factor is None
+
+    readings.add(5 * DAY, meter_m3=1022.0, estimate_m3=70.0)
+    assert readings.factor == pytest.approx(22.0 / 20.0)
+    assert readings.attributes["gas_meter_compared_days"] == 5.0
+
+
+def test_old_readings_and_a_new_meter_are_left_out() -> None:
+    readings = ManualGasReadings()
+    readings.add(0, meter_m3=1000.0, estimate_m3=50.0)
+    readings.add(70 * DAY, meter_m3=1100.0, estimate_m3=140.0)
+    # The only other reading is older than 60 days
+    assert readings.factor is None
+
+    readings.add(75 * DAY, meter_m3=3.0, estimate_m3=150.0)
+    assert list(readings.readings) == [(75 * DAY, 3.0, 150.0)]
+
+
+def test_manual_readings_survive_a_restart() -> None:
+    readings = ManualGasReadings()
+    readings.add(0, meter_m3=1000.0, estimate_m3=50.0)
+    readings.add(5 * DAY, meter_m3=1022.0, estimate_m3=70.0)
+
+    restored = ManualGasReadings()
+    restored.restore(readings.to_list())
+
+    assert restored.factor == readings.factor

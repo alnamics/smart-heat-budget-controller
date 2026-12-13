@@ -83,6 +83,7 @@ Najważniejsze atrybuty:
 | Raport dla serwisu | Powiadomienie z tym, co sterownik widział w kotle, na wizytę serwisu. |
 | Skanuj identyfikatory OpenTherm | OTGW przez port lub sieć: pyta kocioł, które dane OpenTherm obsługuje (czujnik `Identyfikatory OpenTherm`). |
 | Temperatura ciepłej wody (liczba) | Temperatura zasobnika, gdy kocioł ją przyjmuje. |
+| Odczyt licznika gazu (liczba) | Bez encji licznika gazu: wpisujesz stan licznika; zob. [Monitoring](monitoring.md#licznik-gazu). |
 
 ## Encje OpenTherm Gateway
 

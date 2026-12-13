@@ -78,6 +78,11 @@ counted with the gas estimated from the burner. Over the last week (at least 3 d
 or more) the ratio, kept within 0.7–1.3, scales the burner power the heat budget plans and
 learns with. A meter reset starts a fresh day.
 
+Without a meter in Home Assistant, read the meter by hand: type the reading into the *Gas meter
+reading* number (on the device page or a dashboard) now and then, for example once a week. Two
+readings at least 3 days and 5 m³ apart, within the last 60 days, give the same correction from
+the oldest and the newest. A lower reading than the last one (a new meter) starts over.
+
 ## Service report
 
 The *Service report* button puts what the controller counted and noticed into one notification

@@ -79,6 +79,11 @@ z gazem szacowanym z palnika. Z ostatniego tygodnia (co najmniej 3 dni po 0,5 m�
 stosunek, w granicach 0,7–1,3, skaluje moc palnika, z którą budżet ciepła planuje i się uczy.
 Wyzerowanie licznika zaczyna nową dobę.
 
+Bez licznika w Home Assistancie odczytuj licznik ręcznie: co jakiś czas, np. raz w tygodniu,
+wpisz stan w pole *Odczyt licznika gazu* (na stronie urządzenia albo na pulpicie). Dwa odczyty
+odległe o co najmniej 3 dni i 5 m³, z ostatnich 60 dni, dają tę samą korektę z najstarszego
+i najnowszego. Odczyt niższy od poprzedniego (nowy licznik) zaczyna od nowa.
+
 ## Raport dla serwisu
 
 Przycisk *Raport dla serwisu* zbiera w jednym powiadomieniu to, co sterownik zliczył i zauważył,

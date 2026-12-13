@@ -76,7 +76,7 @@ thermostat attached to the boiler on the same target, as a backup if Home Assist
 | Condensing boiler | on | For the efficiency estimate without a flue gas sensor. |
 | Gas use at minimum / maximum power | 0 m³/h | For the gas estimate and the power when the boiler does not report it. |
 | Heat per cubic metre of gas | 10.2 kWh/m³ | About 24 for propane. |
-| Gas meter | none | A real gas meter (total, m³). Over the last week its gas against the estimated gas corrects the burner power the budget plans and learns with (0.7–1.3, after 3 days). |
+| Gas meter | none | A real gas meter (total, m³). Over the last week its gas against the estimated gas corrects the burner power the budget plans and learns with (0.7–1.3, after 3 days). Without one, read the meter by hand into the *Gas meter reading* number. |
 | Gas price per cubic metre | 0 | With distribution, in your currency. 0 turns the cost sensor off. |
 | Last boiler service | none | A repair issue reminds you when the next one is due. |
 | Service interval | 12 months | |

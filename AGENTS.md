@@ -46,8 +46,8 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   cut-short block burns and lowered towards a plateau well below it; a change is written to the
   entry's options without a reload.
 - `plan_accuracy.py` (daily heat planned against given and room deviation, the *Plan accuracy*
-  sensor) and `gas_meter.py` (a real gas meter's week against the estimate scales the burner
-  power the budget uses); both persist through the climate's restored attributes. The outside
+  sensor) and `gas_meter.py` (a real gas meter's week against the estimate, or manual readings
+  typed into the *Gas meter reading* number, scale the burner power the budget uses); both persist through the climate's restored attributes. The outside
   temperature is held for six hours through an outage (`current_outside_temperature`).
 - `rooms.py`: whether a room thermostat's valve is open.
 - `learning_backup.py`: the `export_learning` action writes the stores and settings to a file

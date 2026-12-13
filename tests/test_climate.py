@@ -270,3 +270,20 @@ async def test_the_plan_accuracy_sensor_follows_the_day(hass: HomeAssistant) -> 
     assert state is not None
     assert climate.plan_accuracy.day is not None
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_gas_meter_reading_is_typed_in(hass: HomeAssistant) -> None:
+    entry, climate, _ = await setup_climate(hass)
+
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": "number.mock_title_gas_meter_reading", "value": 1234.567},
+        blocking=True,
+    )
+
+    state = hass.states.get("number.mock_title_gas_meter_reading")
+    assert state is not None
+    assert float(state.state) == pytest.approx(1234.567)
+    assert climate.gas_readings.last_reading == pytest.approx(1234.567)
+    assert await hass.config_entries.async_unload(entry.entry_id)

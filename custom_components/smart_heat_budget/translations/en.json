@@ -603,6 +603,9 @@
     "number": {
       "hot_water_setpoint": {
         "name": "Hot water setpoint"
+      },
+      "gas_meter_reading": {
+        "name": "Gas meter reading"
       }
     },
     "sensor": {

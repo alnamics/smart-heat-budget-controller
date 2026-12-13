@@ -83,6 +83,7 @@ Main attributes:
 | Service report | A notification with what the controller saw of the boiler, for a service visit. |
 | Scan OpenTherm IDs | Serial/network OTGW: asks the boiler which OpenTherm data it supports (`OpenTherm IDs` sensor). |
 | Hot water setpoint (number) | The cylinder temperature, where the boiler takes it. |
+| Gas meter reading (number) | Without a gas meter entity: type the meter's reading in; see [Monitoring](monitoring.md#gas-meter). |
 
 ## OpenTherm Gateway entities
 

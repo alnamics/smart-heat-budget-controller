@@ -110,3 +110,84 @@ class GasMeterCalibration:
                 self.days.append((str(day[0]), float(day[1]), float(day[2])))
         except TypeError, ValueError, IndexError, KeyError:
             return
+
+
+# Manual readings: far enough apart to compare, and recent enough to describe the boiler now
+MINIMUM_READING_DAYS = 3.0
+MINIMUM_READING_M3 = 5.0
+READINGS_WINDOW_DAYS = 60.0
+READINGS_KEPT = 20
+SECONDS_PER_DAY = 86400.0
+
+
+@dataclass
+class ManualGasReadings:
+    """Gas meter readings typed in by hand, each with the estimated gas total at that moment.
+
+    The meter's gas between the oldest reading of the last 60 days and the newest, against the
+    gas estimated from the burner over the same time, gives the factor; the two must be at least
+    3 days and 5 m³ apart.
+    """
+
+    readings: deque[tuple[float, float, float]] = field(
+        default_factory=lambda: deque(maxlen=READINGS_KEPT)
+    )
+
+    def add(self, when: float, *, meter_m3: float, estimate_m3: float) -> None:
+        """Record a reading taken now (a wall clock timestamp)."""
+        if self.readings and meter_m3 < self.readings[-1][1]:
+            # A new or replaced meter: the old readings no longer compare
+            self.readings.clear()
+        self.readings.append((when, meter_m3, estimate_m3))
+
+    @property
+    def last_reading(self) -> float | None:
+        return self.readings[-1][1] if self.readings else None
+
+    def _pair(self) -> tuple[tuple[float, float, float], tuple[float, float, float]] | None:
+        if len(self.readings) < 2:  # noqa: PLR2004
+            return None
+        newest = self.readings[-1]
+        for oldest in self.readings:
+            days = (newest[0] - oldest[0]) / SECONDS_PER_DAY
+            if days > READINGS_WINDOW_DAYS:
+                continue
+            if days < MINIMUM_READING_DAYS or newest[1] - oldest[1] < MINIMUM_READING_M3:
+                return None
+            return oldest, newest
+        return None
+
+    @property
+    def factor(self) -> float | None:
+        if (pair := self._pair()) is None:
+            return None
+        oldest, newest = pair
+        estimate = newest[2] - oldest[2]
+        if estimate <= 0:
+            return None
+        real = newest[1] - oldest[1]
+        return round(min(max(real / estimate, LOWEST_FACTOR), HIGHEST_FACTOR), 3)
+
+    @property
+    def attributes(self) -> dict[str, Any]:
+        pair = self._pair()
+        return {
+            "gas_meter_factor": self.factor,
+            "gas_meter_readings": len(self.readings),
+            "gas_meter_compared_days": None
+            if pair is None
+            else round((pair[1][0] - pair[0][0]) / SECONDS_PER_DAY, 1),
+        }
+
+    def to_list(self) -> list[list[float]]:
+        return [list(reading) for reading in self.readings]
+
+    def restore(self, data: object) -> None:
+        if not isinstance(data, list):
+            return
+        try:
+            readings = [(float(r[0]), float(r[1]), float(r[2])) for r in data]
+        except TypeError, ValueError, IndexError:
+            return
+        self.readings.clear()
+        self.readings.extend(readings)

@@ -139,7 +139,7 @@ from .efficiency import EfficiencyTracker, fuel_for
 from .entity import BoilerEntity
 from .flame import BlockState
 from .flow_guard import FlowGuard, LoopTracker
-from .gas_meter import GasMeterCalibration
+from .gas_meter import GasMeterCalibration, ManualGasReadings
 from .heat_budget import FREE_HEAT_W_PER_M2, HeatBudget, HeatBudgetInputs, sun_factor
 from .helpers import convert_time_str_to_seconds, float_value, is_state_stale, state_age_seconds
 from .hot_water_schedule import HotWaterPlan, HotWaterSchedule
@@ -274,6 +274,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             "outside_temperature_mean",
             "plan_accuracy",
             "gas_meter",
+            "gas_meter_manual",
             "loop_measurement_step",
         }
     )
@@ -441,6 +442,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         # The plan against the heat given, per day, and a real gas meter's check of the power
         self.plan_accuracy = PlanAccuracy()
         self.gas_meter = GasMeterCalibration()
+        self.gas_readings = ManualGasReadings()
         self._gas_meter_entity_id: str | None = options[CONF_GAS_METER_ENTITY_ID] or None
         self._init_extras(coordinator, options)
 
@@ -745,6 +747,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
         attributes = old_state.attributes
         self.plan_accuracy.restore(attributes.get("plan_accuracy"))
         self.gas_meter.restore(attributes.get("gas_meter"))
+        self.gas_readings.restore(attributes.get("gas_meter_manual"))
         outside = float_value(attributes.get("outside_temperature"))
         if outside is not None and attributes.get("outside_temperature_source") == "sensor":
             self._last_outside = (outside, old_state.last_updated)
@@ -878,6 +881,11 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             **(
                 {"gas_meter": self.gas_meter.to_dict(), **self.gas_meter.attributes}
                 if self._gas_meter_entity_id is not None
+                else {
+                    "gas_meter_manual": self.gas_readings.to_list(),
+                    **self.gas_readings.attributes,
+                }
+                if self.gas_readings.readings
                 else {}
             ),
             "block_setpoint_auto": self._block_setpoint_auto and not self.learn_only,
@@ -1373,9 +1381,21 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
 
     def _power_factor(self) -> float:
         """Return the gas meter's correction of the burner power, 1 without one."""
-        if self._gas_meter_entity_id is None:
-            return 1.0
-        return self.gas_meter.factor or 1.0
+        if self._gas_meter_entity_id is not None:
+            return self.gas_meter.factor or 1.0
+        return self.gas_readings.factor or 1.0
+
+    def record_gas_meter_reading(self, meter_m3: float) -> None:
+        """Take a gas meter reading typed in by hand."""
+        self.gas_readings.add(
+            dt_util.utcnow().timestamp(),
+            meter_m3=meter_m3,
+            estimate_m3=float(self.boiler_stats.totals["gas_m3"]),
+        )
+        _LOGGER.info(
+            "Gas meter read at %.3f m³; correction %s.", meter_m3, self.gas_readings.factor
+        )
+        self.async_write_ha_state()
 
     def _block_state(self) -> BlockState | None:
         # Learning only, the burns follow the boiler's own thermostat, not the plan
