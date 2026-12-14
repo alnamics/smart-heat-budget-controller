@@ -32,8 +32,9 @@ i pojawia się w *Wykrytych*.
    łączy się raz, żeby sprawdzić adres; bramka przyjmuje jedno połączenie, więc najpierw wyłącz
    wszystko, co jest z nią połączone.
 2. **Czujniki**: temperatura w środku, do której dąży sterowanie, temperatura na zewnątrz (można
-   podać kilka; używany jest pierwszy, który podaje wartość, encje pogody na końcu) i opcjonalnie
-   wilgotność w środku (do ryzyka pleśni i porad o wietrzeniu).
+   podać kilka; używany jest pierwszy, który podaje wartość, encje pogody na końcu; jako pierwszy
+   wpisz lokalny czujnik, np. czujnik zewnętrzny kotła odczytywany przez bramkę) i opcjonalnie
+   *Wilgotność w środku* (do ryzyka pleśni i porad o wietrzeniu).
 3. **Dom**:
    - *Ogrzewana powierzchnia*: daje obce ciepło (6 W/m²), dopóki nie jest znany prąd;
    - *Początkowe straty ciepła* i *Początkowa pojemność cieplna*: od czego zaczyna się nauka,

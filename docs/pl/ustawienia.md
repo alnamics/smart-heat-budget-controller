@@ -17,8 +17,8 @@ temperaturę zasilania (wszystko oprócz przełącznika) albo podających i przy
 | Ochrona przed zamarzaniem po wyłączeniu | 6 °C | Po wyłączeniu pokój o tej temperaturze jest grzany wodą 30 °C, aż ogrzeje się o 1 K. 0 wyłącza. |
 | Maksymalny wiek odczytu temperatury | 6 h | Starszy odczyt oznacza zawieszony czujnik. |
 | *Zaawansowane*: krok temperatury docelowej | 0,5 °C | Krok celu w termostacie. |
-| *Zaawansowane*: kalibracja, czekanie na płomień | 10 min | Jak długo kalibracja czeka na zapłon. |
-| *Zaawansowane*: kalibracja, czekanie na ustalenie zasilania | 40 min | Jak długo czeka, aż zasilanie się ustali (co najmniej 5 minut). |
+| *Zaawansowane*: Kalibracja: czekanie na płomień | 10 min | Jak długo kalibracja czeka na zapłon. |
+| *Zaawansowane*: Kalibracja: czekanie na stałe zasilanie | 40 min | Jak długo czeka, aż zasilanie się ustali (co najmniej 5 minut). |
 | *Zaawansowane*: maksymalna modulacja | 100 % | Ogranicza moc kotła podczas modulacji (OpenTherm). |
 
 ## Presety
@@ -61,7 +61,7 @@ przestał działać.
 | Ustawienie | Domyślnie | Co robi |
 |---|---|---|
 | Czas otwarcia siłowników | 0 | Jak długo otwierają się siłowniki termostatów pokojowych; kocioł czeka tyle na pętlę, która właśnie się otwiera. |
-| Przesunięcie zaworu termostatu pokojowego | 0 K | Dla termostatów, które nie podają, czy grzeją: pokój chce ciepła, gdy jest co najmniej tyle poniżej swojego celu. |
+| Próg otwarcia zaworu termostatu pokojowego | 0 K | Dla termostatów, które nie podają, czy grzeją: pokój chce ciepła, gdy jest co najmniej tyle poniżej swojego celu. |
 | Czujniki okien i drzwi | brak | Gdy któryś jest otwarty przez minimalny czas, grzanie się wstrzymuje (preset Aktywność) do zamknięcia. |
 | Minimalny czas otwarcia okna | 15 s | |
 | Wykrywaj otwarte okna po temperaturze | wył. | Bez czujników otwarcia: spadek o 0,8 K w 10 minut albo 0,3 K w 30 minut wstrzymuje grzanie, aż pokój przestanie stygnąć (najwyżej 2 godziny). Wymaga dokładności 0,1 °C. |
@@ -76,12 +76,13 @@ przestał działać.
 | Blokada ponownego zapłonu w kotle | 0 | Własna przerwa kotła przed ponownym zapłonem. 0 uczy się jej z paleń (10 minut, dopóki nieznana). |
 | Maksymalne zasilanie dla wylewki | 55 °C | Zasilanie powyżej przez 3 minuty zgłasza problem w Naprawach. 0 wyłącza. |
 | Kocioł kondensacyjny | wł. | Do szacowania sprawności bez czujnika spalin. |
-| Zużycie gazu na minimalnej / maksymalnej mocy | 0 m³/h | Do szacowania gazu i mocy, gdy kocioł jej nie podaje. |
+| Zużycie gazu na minimalnej mocy | 0 m³/h | Do szacowania gazu i mocy, gdy kocioł jej nie podaje. |
+| Zużycie gazu na maksymalnej mocy | 0 m³/h | |
 | Ciepło z metra sześciennego gazu | 10,2 kWh/m³ | Około 24 dla propanu. |
 | Licznik gazu | brak | Prawdziwy licznik gazu (narastający, m³). Z ostatniego tygodnia jego zużycie wobec szacowanego koryguje moc palnika, z którą budżet planuje i się uczy (0,7–1,3, po 3 dniach). Bez niego odczyty wpisujesz ręcznie w pole *Odczyt licznika gazu*. |
 | Cena gazu za metr sześcienny | 0 | Z dystrybucją, w Twojej walucie. 0 wyłącza czujnik kosztu. |
 | Ostatni przegląd kotła | brak | W Naprawach pojawi się przypomnienie o kolejnym. |
-| Odstęp między przeglądami | 12 miesięcy | |
+| Odstęp między przeglądami (miesiące) | 12 | |
 
 ## Ciepła woda
 
@@ -93,7 +94,8 @@ Dla kotłów, w których można ustawić temperaturę ciepłej wody.
 | Temperatura eko | 0 °C | Poza godzinami harmonogramu; 0 utrzymuje temperaturę ciepłej wody przez cały dzień. |
 | Harmonogram ciepłej wody | brak | Encja `schedule` włączona w godzinach, w których używa się ciepłej wody. |
 | Licznik wody | brak | Licznik całkowity: kontrole zasobnika pomijają wtedy starty przy odkręconym kranie. |
-| Dzień / godzina przegrzewu (legionella) | wył. / 03:00 | Raz w tygodniu zasobnik jest utrzymywany przez godzinę w 60 °C (rezygnacja po 4 godzinach). |
+| Dzień przegrzewu (legionella) | wył. | Raz w tygodniu zasobnik jest utrzymywany przez godzinę w 60 °C (rezygnacja po 4 godzinach). |
+| Godzina przegrzewu | 03:00 | |
 
 ## Obecność
 

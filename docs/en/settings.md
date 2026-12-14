@@ -16,8 +16,8 @@ setpoint (everything but a switch) or that report and take a modulation (OpenThe
 | Frost protection while off | 6 °C | While switched off, a room this cold is heated with 30 °C water until it is 1 K warmer. 0 turns it off. |
 | Maximum age of a temperature reading | 6 h | An older reading counts as a stalled sensor. |
 | *Advanced*: target temperature step | 0.5 °C | Step of the target in the thermostat. |
-| *Advanced*: calibration wait for the flame | 10 min | How long the calibration waits for the burner to light. |
-| *Advanced*: calibration wait for a steady flow | 40 min | How long it waits for the flow to settle (at least 5 minutes). |
+| *Advanced*: Calibration: wait for the flame | 10 min | How long the calibration waits for the burner to light. |
+| *Advanced*: Calibration: wait for a steady flow | 40 min | How long it waits for the flow to settle (at least 5 minutes). |
 | *Advanced*: maximum modulation | 100 % | Caps the boiler's power while it modulates (OpenTherm). |
 
 ## Presets
@@ -74,12 +74,13 @@ thermostat attached to the boiler on the same target, as a backup if Home Assist
 | Boiler anti-cycling time | 0 | The boiler's own wait before relighting. 0 learns it from the burns (10 minutes until known). |
 | Maximum flow for the screed | 55 °C | Flow above this for 3 minutes raises a repair issue. 0 turns it off. |
 | Condensing boiler | on | For the efficiency estimate without a flue gas sensor. |
-| Gas use at minimum / maximum power | 0 m³/h | For the gas estimate and the power when the boiler does not report it. |
+| Gas use at minimum power | 0 m³/h | For the gas estimate and the power when the boiler does not report it. |
+| Gas use at maximum power | 0 m³/h | |
 | Heat per cubic metre of gas | 10.2 kWh/m³ | About 24 for propane. |
 | Gas meter | none | A real gas meter (total, m³). Over the last week its gas against the estimated gas corrects the burner power the budget plans and learns with (0.7–1.3, after 3 days). Without one, read the meter by hand into the *Gas meter reading* number. |
 | Gas price per cubic metre | 0 | With distribution, in your currency. 0 turns the cost sensor off. |
 | Last boiler service | none | A repair issue reminds you when the next one is due. |
-| Service interval | 12 months | |
+| Service interval (months) | 12 | |
 
 ## Hot water
 
@@ -91,7 +92,8 @@ Shown for boilers whose hot water setpoint can be set.
 | Eco temperature | 0 °C | Outside the schedule's hours; 0 uses the hot water temperature all day. |
 | Hot water schedule | none | A `schedule` that is on in the hours hot water is used. |
 | Water meter | none | A total water meter: the cylinder checks then leave out starts with a tap open. |
-| Legionella boost day / start | off / 03:00 | Once a week the cylinder is held at 60 °C for an hour (given up after 4 hours). |
+| Legionella boost day | off | Once a week the cylinder is held at 60 °C for an hour (given up after 4 hours). |
+| Legionella boost start | 03:00 | |
 
 ## Presence
 

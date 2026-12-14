@@ -52,8 +52,8 @@ Najważniejsze atrybuty:
 | Stan kotła | zawsze | Ciepła woda, rozgrzewanie, nagrzewanie, na nastawie lub blisko, stygnięcie, blokada, rozruch pompy, czekanie na płomień, bezczynny, … |
 | Zapłony w ostatniej godzinie | zawsze | |
 | Producent kotła | zawsze | |
-| Starty palnika, Godziny pracy palnika, Ciepło na ogrzewanie, Ciepło na ciepłą wodę, Stopniodni grzania, Starty/godziny palnika na c.w.u., Włączenia/godziny trybu c.w.u. | zawsze | Liczniki narastające do statystyk i panelu Energia. |
-| Włączenia/godziny trybu c.o. | gdy kocioł to podaje | |
+| Starty palnika, Godziny pracy palnika, Ciepło na ogrzewanie, Ciepło na ciepłą wodę, Stopniodni grzania, Starty palnika na c.w.u., Godziny palnika na c.w.u., Włączenia trybu c.w.u., Godziny w trybie c.w.u. | zawsze | Liczniki narastające do statystyk i panelu Energia. |
+| Włączenia trybu c.o., Godziny w trybie c.o. | gdy kocioł to podaje | |
 | Szacowane zużycie gazu | ustawione zużycie gazu albo OpenTherm | Licznik w m³. |
 | Szacowany koszt gazu | z ceną gazu | |
 | Moc kotła, Zużycie gazu przez kocioł | OpenTherm (zużycie przy obu ustawieniach zużycia gazu) | Teraz, z modulacji. |
@@ -70,7 +70,7 @@ Najważniejsze atrybuty:
 |---|---|---|
 | Sterowanie ogrzewaniem | zawsze | Sterownik powinien sterować kotłem, ale tego nie robi (`problems`: bramka offline, brak danych, brak danych kotła, pętla sterowania stoi). |
 | Stan kotła, Stan płomienia | zawsze | Problem z kotłem albo płomieniem. |
-| Synchronizacja nastawy, modulacji, ogrzewania | sterowanie nastawą / modulacją | Kocioł nie poszedł za nastawą przez minutę (wyłączone w trybie tylko nauki). |
+| Synchronizacja nastawy, Synchronizacja modulacji, Synchronizacja ogrzewania | sterowanie nastawą / modulacją | Kocioł nie poszedł za nastawą przez minutę (wyłączone w trybie tylko nauki). |
 | Warto wietrzyć | prognoza pogody albo wilgotność na zewnątrz | W mieszkaniu jest wilgotno, a powietrze na zewnątrz jest na tyle suche, że wietrzenie pomoże; porady dla pokoi w atrybutach. |
 | Okno | czujniki okien | Okno jest otwarte. |
 | Usterka kotła | OpenTherm przez MQTT | |

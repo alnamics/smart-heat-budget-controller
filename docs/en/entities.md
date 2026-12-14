@@ -52,8 +52,8 @@ Main attributes:
 | Boiler status | always | Hot water, preheating, heating up, at or near the setpoint, cooling down, anti-cycling, pump starting, waiting for the flame, idle, … |
 | Flame starts in the last hour | always | |
 | Boiler manufacturer | always | |
-| Burner starts, Burner hours, Heat for space heating, Heat for hot water, Heating degree days, Burner starts/hours for hot water, Hot water mode starts/hours | always | Running totals for statistics and the Energy dashboard. |
-| Heating mode starts/hours | boiler reports it | |
+| Burner starts, Burner hours, Heat for space heating, Heat for hot water, Heating degree days, Burner starts for hot water, Burner hours for hot water, Hot water mode starts, Hot water mode hours | always | Running totals for statistics and the Energy dashboard. |
+| Heating mode starts, Heating mode hours | boiler reports it | |
 | Estimated gas use | gas use set or OpenTherm | Running total in m³. |
 | Estimated gas cost | with a gas price | |
 | Boiler power, Boiler gas consumption | OpenTherm (gas consumption with both gas use settings) | Now, from the modulation. |

@@ -32,8 +32,9 @@ itself and offered under *Discovered*.
    setup connects once to check the address; the gateway takes one connection, so stop anything
    else connected to it first.
 2. **Sensors**: the inside temperature the target is kept at, the outside temperature (several
-   may be given; the first that reports is used, weather entities last) and optionally the inside
-   humidity (for the mould risk and airing advice).
+   may be given; the first that reports is used, weather entities last; put a local sensor, such
+   as the boiler's outside sensor read by the gateway, first) and optionally the *Inside humidity*
+   (for the mould risk and airing advice).
 3. **House**:
    - *Heated floor area*: gives the free heat (6 W/m²) until the electricity is known;
    - *Starting heat loss* and *Starting heat capacity*: where the learning starts, if you know
