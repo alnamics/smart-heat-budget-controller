@@ -104,6 +104,8 @@ async def test_the_boilers_own_heating_limit_is_read(hass: HomeAssistant) -> Non
     coordinator.async_set_updated_data(_status({DATA_MAX_CH_SETPOINT: 0.0}))
     assert coordinator.maximum_setpoint_value == coordinator.maximum_setpoint
 
+    await coordinator.async_will_remove_from_hass()
+
 
 async def test_the_gateway_asks_for_the_heat_exchanger_once_a_minute(hass: HomeAssistant) -> None:
     coordinator, api = _coordinator(hass, command=AsyncMock(return_value="34"))
