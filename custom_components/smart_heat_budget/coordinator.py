@@ -554,6 +554,7 @@ class BoilerCoordinator(DataUpdateCoordinator):
         if self.online and self.flame_reported:
             self._flame.set_setpoint_floor(self.minimum_heating_setpoint)
             self._flame.set_setpoint_ceiling(self.maximum_setpoint)
+            self._flame.set_boiler_setpoint_limit(self.maximum_setpoint_value)
             self._flame.update(boiler_state=self.boiler, block_state=block_state)
 
     async def async_control_heating_loop(

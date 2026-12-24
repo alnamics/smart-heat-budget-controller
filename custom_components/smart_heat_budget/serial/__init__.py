@@ -21,6 +21,7 @@ from pyotgw.vars import (
     DATA_DHW_TEMP,
     DATA_EXHAUST_TEMP,
     DATA_MASTER_CH_ENABLED,
+    DATA_MAX_CH_SETPOINT,
     DATA_REL_MOD_LEVEL,
     DATA_RETURN_WATER_TEMP,
     DATA_SLAVE_CH_ACTIVE,
@@ -372,6 +373,14 @@ class SerialCoordinator(BoilerCoordinator):
             return float(value)
 
         return super().boiler_capacity
+
+    @override
+    @property
+    def maximum_setpoint_value(self) -> float | None:
+        if (value := self.get(DATA_MAX_CH_SETPOINT)) is not None and value > 0:
+            return float(value)
+
+        return super().maximum_setpoint_value
 
     @override
     @property

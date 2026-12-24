@@ -6,6 +6,7 @@ from pyotgw import vars as gw_vars
 from pyotgw.messageprocessor import MessageProcessor
 from pyotgw.vars import (
     BOILER,
+    DATA_MAX_CH_SETPOINT,
     OTGW,
     THERMOSTAT,
 )
@@ -90,6 +91,18 @@ def _coordinator(
         coordinator = SerialCoordinator(hass, "socket://otgw:25238", DEFAULT_USER_DATA, options)
 
     return coordinator, api
+
+
+async def test_the_boilers_own_heating_limit_is_read(hass: HomeAssistant) -> None:
+    coordinator, _ = _coordinator(hass)
+    assert coordinator.maximum_setpoint_value == coordinator.maximum_setpoint
+
+    coordinator.async_set_updated_data(_status({DATA_MAX_CH_SETPOINT: 38.0}))
+    assert coordinator.maximum_setpoint_value == 38.0
+
+    # Not set yet after a gateway restart
+    coordinator.async_set_updated_data(_status({DATA_MAX_CH_SETPOINT: 0.0}))
+    assert coordinator.maximum_setpoint_value == coordinator.maximum_setpoint
 
 
 async def test_the_gateway_asks_for_the_heat_exchanger_once_a_minute(hass: HomeAssistant) -> None:

@@ -77,6 +77,11 @@ class Flame:
     HOT_WATER_TAKEOVER_SECONDS: float = 300.0
     # A burn that ends this far below its setpoint lost its flame; a cut-out comes above it
     FLAME_LOSS_SETPOINT_MARGIN: float = 3.0
+    # The water spikes to the setpoint within seconds of an ignition and settles far below it at
+    # minimum power, so the peak hides a flame lost later. After a cut-out the water cools within
+    # seconds too, so it has to be low for this long, in this many readings, with the flame on
+    FLAME_LOSS_LOW_SECONDS: float = 30.0
+    FLAME_LOSS_LOW_READINGS: int = 2
     FLAME_LOSS_WINDOW_SECONDS: float = 86400.0
     # A heating burn cuts out 5 to 7 °C above its setpoint; a Remeha preheat runs ~20 °C above
     UNFLAGGED_HOT_WATER_MARGIN: float = 10.0
@@ -156,6 +161,11 @@ class Flame:
         self._burn_hot_water: bool = False
         self._burn_ignition_flow: float | None = None
         self._burn_highest_setpoint: float | None = None
+        # Since the water of the running burn was last near its setpoint: when, and the readings
+        self._burn_near_setpoint_monotonic: float | None = None
+        self._burn_low_readings = 0
+        self._burn_last_flow: float | None = None
+        self._burn_flow_was_read = False
         self._hot_water_seen_monotonic: float | None = None
         self._burn_setpoint: float | None = None
         self._last_cut_short_peak_flow: float | None = None
@@ -179,6 +189,8 @@ class Flame:
         self._setpoint_floor = self.UNFLAGGED_HOT_WATER_SETPOINT_FLOOR
         # The highest heating setpoint the boiler takes, to tell the cut-out warning apart
         self._setpoint_ceiling: float | None = None
+        # The limit set in the boiler itself, which it heats to when the setpoint is higher
+        self._boiler_setpoint_limit: float | None = None
 
         # Health
         self._health_status: FlameStatus = FlameStatus.INSUFFICIENT_DATA
@@ -333,9 +345,57 @@ class Flame:
             and self._burn_peak_flow > heating_limit + self.UNFLAGGED_HOT_WATER_MARGIN
         )
 
+    def _flame_loss_limit(self) -> float | None:
+        """Return the flow below which the boiler had no reason to stop the running burn."""
+        setpoint = self._burn_highest_setpoint
+        if setpoint is None:
+            return None
+        if self._boiler_setpoint_limit is not None:
+            setpoint = min(setpoint, self._boiler_setpoint_limit)
+        return setpoint - self.FLAME_LOSS_SETPOINT_MARGIN
+
+    def _follow_low_water(self, now: float, flow: float | None) -> None:
+        """Track since when the water of the running burn is well below its setpoint."""
+        limit = self._flame_loss_limit()
+        if flow is None or limit is None:
+            return
+        if flow >= limit:
+            self._burn_near_setpoint_monotonic = now
+            self._burn_low_readings = 0
+        elif flow != self._burn_last_flow:
+            # Updates come more often than readings; only a changed value is surely a new one
+            self._burn_low_readings += 1
+        self._burn_last_flow = flow
+        if flow != self._burn_ignition_flow:
+            self._burn_flow_was_read = True
+
+    def _flame_was_lost(self, now: float, flow: float | None) -> bool:
+        """Tell a lost flame from a cut-out by the water the burn ended with."""
+        limit = self._flame_loss_limit()
+        if limit is None or self._burn_peak_flow is None:
+            return False
+        if self._burn_peak_flow < limit:
+            # A gateway that reads the flow once a minute may not have read it in a short burn
+            return self._burn_flow_was_read or (
+                flow is not None and flow != self._burn_ignition_flow
+            )
+        return (
+            (flow is None or flow < limit)
+            and self._burn_low_readings >= self.FLAME_LOSS_LOW_READINGS
+            and self._burn_near_setpoint_monotonic is not None
+            and now - self._burn_near_setpoint_monotonic > self.FLAME_LOSS_LOW_SECONDS
+        )
+
     def _forgive_cut_out_before_hot_water(self, now: float) -> None:
         """Clear the cut-short mark of a burn the boiler stopped to reheat the cylinder."""
-        if self._flame_losses and now - self._flame_losses[-1] <= self.HOT_WATER_TAKEOVER_SECONDS:
+        # Only the last burn: this runs on every update while hot water is heated, and flames
+        # lost in the burns before it had nothing to do with the cylinder
+        if (
+            self._flame_losses
+            and self._block_burns_cut_short
+            and self._flame_losses[-1] == self._block_burns_cut_short[-1][0]
+            and now - self._flame_losses[-1] <= self.HOT_WATER_TAKEOVER_SECONDS
+        ):
             self._flame_losses.pop()
         if (
             self._block_burns_cut_short
@@ -387,6 +447,12 @@ class Flame:
     def set_setpoint_ceiling(self, maximum: float | None) -> None:
         """Take the highest heating setpoint the boiler takes."""
         self._setpoint_ceiling = maximum
+
+    def set_boiler_setpoint_limit(self, limit: float | None) -> None:
+        """Take the maximum heating setpoint the boiler reports, if it makes sense."""
+        self._boiler_setpoint_limit = (
+            limit if limit is not None and limit > self._setpoint_floor else None
+        )
 
     def set_setpoint_floor(self, minimum: float | None) -> None:
         """Take the boiler's lowest heating setpoint, which it raises lower setpoints to."""
@@ -484,6 +550,11 @@ class Flame:
             self._burn_ignition_flow = boiler_state.flow_temperature
             self._burn_highest_setpoint = boiler_state.setpoint
             self._burn_setpoint = boiler_state.setpoint
+            self._burn_near_setpoint_monotonic = now
+            self._burn_low_readings = 0
+            self._burn_last_flow = None
+            self._burn_flow_was_read = False
+            self._follow_low_water(now, boiler_state.flow_temperature)
             self._last_update_monotonic = now
             self._recompute_health(now)
 
@@ -511,6 +582,7 @@ class Flame:
             ):
                 self._burn_peak_flow = boiler_state.flow_temperature
                 self._burn_peak_monotonic = now
+            self._follow_low_water(now, boiler_state.flow_temperature)
             if self._burn_looks_like_hot_water(now):
                 self._forgive_cut_out_before_hot_water(now)
 
@@ -566,20 +638,14 @@ class Flame:
                 )
                 # Far below the setpoint the boiler did not cut out, it lost the flame and
                 # relights by itself; the water could take the heat
-                if (
-                    cut_short
-                    and self._burn_peak_flow is not None
-                    and self._burn_highest_setpoint is not None
-                    and self._burn_peak_flow
-                    < self._burn_highest_setpoint - self.FLAME_LOSS_SETPOINT_MARGIN
-                ):
+                if cut_short and self._flame_was_lost(now, boiler_state.flow_temperature):
                     cut_short = False
                     self._flame_losses.append(now)
                     _LOGGER.info(
                         "The flame went out after %.0fs with the flow at %.1f°C, "
                         "well below the %.1f°C setpoint (%d in the last day).",
                         duration,
-                        self._burn_peak_flow,
+                        self._burn_last_flow,
                         self._burn_highest_setpoint,
                         self.flame_losses_last_day,
                     )

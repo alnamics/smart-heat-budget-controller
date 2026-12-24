@@ -67,7 +67,7 @@ CI runs ruff check, ruff format `--check`, `ty check`, pytest, hassfest and the 
   `switch/` or `fake/` (tests). Backends advertise what they can do through `supports_*`.
   With the `learn_only` option they read the boiler but send nothing.
 - `boiler.py` (boiler state and status), `flame.py` (burns, cut-outs, flame losses, hidden hot
-  water reheats; `BlockState` is what the heat budget plans), `overshoot_protection.py` (the
+  water reheats; tested on burns recorded from a real boiler in `tests/data/`; `BlockState` is what the heat budget plans), `overshoot_protection.py` (the
   minimum setpoint calibration, run at the maximum setpoint), `manufacturer.py` and
   `manufacturers/`, `entity_ids.py` (English entity IDs).
 

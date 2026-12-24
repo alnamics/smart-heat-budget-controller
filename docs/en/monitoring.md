@@ -27,7 +27,13 @@ themselves once the cause is gone; the ones active are in the `active_issues` at
   by the boiler.
 - **Boiler health**: offline gateway, faults, missing data.
 - **Flame losses** in heating burns are counted (`flame_losses_24h`); a lost flame far below the
-  setpoint is told apart from a cut-out at the setpoint.
+  setpoint is told apart from a cut-out at the setpoint. A burn counts as a lost flame when its
+  water was more than 3 °C below the setpoint for over 30 s, in at least two readings, and the
+  flame went out before it warmed again (the temperature spike right after the ignition does not
+  count), or when its water never came near the setpoint. When the boiler reports a heating limit
+  of its own below the setpoint, that limit counts. Without a flow temperature reading a lost
+  flame cannot be told and every burn that ends early counts as cut short by the boiler; with
+  readings further apart than 30 s some short burns do too.
 - **Hidden hot water reheats**: reheats the boiler does not flag; with a water meter, reheats no
   tap explains (`cylinder_reheats_without_draw`).
 - **Pressure trend**: from the standing pressure, so the pump's head does not count; a top-up is

@@ -27,7 +27,14 @@ znikają same, gdy przyczyna ustąpi; aktywne są w atrybucie `active_issues`.
   taktowanie, bloki przerywane przez kocioł.
 - **Stan kotła**: bramka offline, usterki, brak danych.
 - **Zgaśnięcia płomienia** w paleniach na ogrzewanie są liczone (`flame_losses_24h`);
-  zgaśnięcie daleko poniżej nastawy jest odróżniane od wyłączenia na nastawie.
+  zgaśnięcie daleko poniżej nastawy jest odróżniane od wyłączenia na nastawie. Za zgaśnięcie
+  uznawane jest palenie, w którym woda przez ponad 30 s i w co najmniej dwóch odczytach była
+  ponad 3 °C poniżej nastawy, a płomień zgasł, zanim znów się nagrzała (skok temperatury tuż po
+  zapłonie się nie liczy), oraz palenie, w którym woda w ogóle nie doszła w pobliże nastawy. Gdy
+  kocioł zgłasza własny limit temperatury ogrzewania niższy od nastawy, liczy się ten limit.
+  Bez odczytu temperatury zasilania nie da się rozpoznać zgaśnięcia i każde przedwcześnie
+  zakończone palenie liczy się jako przerwane przez kocioł; przy odczycie rzadszym niż co 30 s
+  część krótkich paleń także.
 - **Ukryte dogrzania zasobnika**: takie, których kocioł nie sygnalizuje; z licznikiem wody
   dogrzania bez poboru wody (`cylinder_reheats_without_draw`).
 - **Trend ciśnienia**: z ciśnienia spoczynkowego, więc wysokość podnoszenia pompy się nie liczy;
