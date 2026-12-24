@@ -208,6 +208,45 @@ async def test_a_valve_switching_each_minute_is_not_an_open_loop(
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+@pytest.mark.parametrize(("last_flow", "cut_outs"), [(35.0, 0), (60.0, 1)])
+async def test_only_a_cut_out_teaches_the_flow_guard(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, last_flow: float, cut_outs: int
+) -> None:
+    """A flame lost with the water far below the setpoint says nothing about the flow."""
+    entry = await setup(hass)
+    climate = entry.runtime_data.climate
+    coordinator = entry.runtime_data.coordinator
+
+    with (
+        patch.object(
+            HeatBudget, "duty_cycle", new_callable=PropertyMock, return_value=(1200, 2400)
+        ),
+        patch.object(FakeCoordinator, "flame_active", new_callable=PropertyMock) as flame,
+    ):
+        flame.return_value = False
+        await coordinator.async_set_boiler_temperature(28)
+        await climate.async_control_heating_loop()
+
+        flame.return_value = True
+        await climate.async_control_heating_loop()
+        freezer.tick(timedelta(seconds=30))
+        await coordinator.async_set_boiler_temperature(last_flow)
+        await climate.async_control_heating_loop()
+
+        # The control loop is the first to see the flame out
+        freezer.tick(timedelta(seconds=10))
+        flame.return_value = False
+        await climate.async_control_heating_loop()
+
+        assert len(coordinator.flame.flame_loss_ends) == 1 - cut_outs
+        assert len(coordinator.flame.cut_short_burn_ends) == cut_outs
+        assert climate.flow_guard.attributes["flow_guard_sets"] == (
+            {ROOM: [1.0, 1.0]} if cut_outs else {}
+        )
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 def climate_now() -> float:
     from custom_components.smart_heat_budget import climate  # noqa: PLC0415
 

@@ -2212,6 +2212,8 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
             self._hot_water_ended_at = now
 
         if self._rooms:
+            # A burn that just ended is judged first: a lost flame is no cut-out
+            coordinator.update_flame()
             self.flow_guard.update(
                 now,
                 flame=flame,
@@ -2222,6 +2224,7 @@ class HeatBudgetClimate(BoilerEntity, ClimateEntity, RestoreEntity):
                 flow=coordinator.boiler_temperature,
                 return_temperature=coordinator.return_temperature,
                 setpoint=min(self.minimum_setpoint_value, coordinator.maximum_setpoint),
+                flame_lost=coordinator.flame.last_burn_lost,
             )
 
         self.efficiency.update(

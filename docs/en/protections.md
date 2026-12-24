@@ -13,7 +13,8 @@
   the water rises at an ignition. With such a combination a block waits, at most *Wait for an open
   loop* (45 minutes) in all, for another loop to open or for the water to cool enough that the
   rise fits under the setpoint. Where the water stays too warm, it keeps waiting and tries once
-  in 6 hours; the heat stays owed. Attributes: `flow_guard_sets`, `flow_guard_waits`,
+  in 6 hours; the heat stays owed. A short burn whose flame was lost with the water still cool
+  (see [Monitoring](monitoring.md)) teaches the guard nothing. Attributes: `flow_guard_sets`, `flow_guard_waits`,
   `flow_guard_ignition_rise`.
 
 ## Hot water

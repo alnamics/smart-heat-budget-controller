@@ -268,6 +268,7 @@ class BoilerCoordinator(DataUpdateCoordinator):
             last_cut_short_setpoint=self._flame.last_cut_short_setpoint,
             cut_short_burn_ends=self._flame.cut_short_burn_ends,
             flame_loss_ends=self._flame.flame_loss_ends,
+            last_burn_lost=self._flame.last_burn_lost,
         )
 
     @property

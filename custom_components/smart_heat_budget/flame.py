@@ -52,6 +52,7 @@ class FlameState:
     last_cut_short_setpoint: float | None
     cut_short_burn_ends: tuple[float, ...]
     flame_loss_ends: tuple[float, ...] = ()
+    last_burn_lost: bool = False
 
 
 class Flame:
@@ -186,6 +187,7 @@ class Flame:
         self._flame_losses: deque[float] = deque(maxlen=200)
         self._relight_waits: deque[float] = deque(maxlen=10)
         self._last_burn_heating = False
+        self._last_burn_lost = False
         self._setpoint_floor = self.UNFLAGGED_HOT_WATER_SETPOINT_FLOOR
         # The highest heating setpoint the boiler takes, to tell the cut-out warning apart
         self._setpoint_ceiling: float | None = None
@@ -444,6 +446,11 @@ class Flame:
         """When heating burns lost their flame well below the setpoint, oldest first."""
         return tuple(self._flame_losses)
 
+    @property
+    def last_burn_lost(self) -> bool:
+        """Return True if the last burn ended with its flame lost, not cut out."""
+        return self._last_burn_lost
+
     def set_setpoint_ceiling(self, maximum: float | None) -> None:
         """Take the highest heating setpoint the boiler takes."""
         self._setpoint_ceiling = maximum
@@ -605,6 +612,7 @@ class Flame:
                 self._block_planned_on_seconds = None
                 self._forgive_cut_out_before_hot_water(now)
             self._last_burn_heating = not self._burn_hot_water
+            self._last_burn_lost = False
 
             self._prune_cycles_window(now)
             self._prune_median_window(now)
@@ -640,6 +648,7 @@ class Flame:
                 # relights by itself; the water could take the heat
                 if cut_short and self._flame_was_lost(now, boiler_state.flow_temperature):
                     cut_short = False
+                    self._last_burn_lost = True
                     self._flame_losses.append(now)
                     _LOGGER.info(
                         "The flame went out after %.0fs with the flow at %.1f°C, "

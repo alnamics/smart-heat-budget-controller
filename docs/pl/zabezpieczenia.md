@@ -14,7 +14,8 @@
   udało) i o ile woda rośnie przy zapłonie. Przy takim zestawie blok czeka, łącznie najwyżej
   *czekanie na otwartą pętlę* (45 minut), na otwarcie kolejnej pętli albo na wystygnięcie wody
   na tyle, by skok zmieścił się pod nastawą. Gdy woda zostaje za ciepła, czeka dalej z jedną
-  próbą na 6 godzin; ciepło zostaje należne. Atrybuty: `flow_guard_sets`, `flow_guard_waits`,
+  próbą na 6 godzin; ciepło zostaje należne. Krótkie palenie, w którym kocioł stracił płomień
+  przy chłodnej wodzie (zob. [Monitoring](monitoring.md)), niczego strażnika nie uczy. Atrybuty: `flow_guard_sets`, `flow_guard_waits`,
   `flow_guard_ignition_rise`.
 
 ## Ciepła woda

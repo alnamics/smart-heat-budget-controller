@@ -123,8 +123,13 @@ class FlowGuard:
         flow: float | None = None,
         return_temperature: float | None = None,
         setpoint: float | None = None,
+        flame_lost: bool = False,
     ) -> None:
-        """Follow the burns: when a heating burn starts, how far its water rose, how long."""
+        """Follow the burns: when a heating burn starts, how far its water rose, how long.
+
+        `flame_lost` tells that the burn that just ended lost its flame with the water well
+        below the setpoint: however short, it says nothing about too little water.
+        """
         if hot_water:
             self._hot_water_ended = now
             self._burn = None
@@ -168,6 +173,8 @@ class FlowGuard:
             if flow is not None and duration <= RISE_SECONDS:
                 # The flow the boiler stopped at is the peak of a short burn
                 self._burn_peak = flow if self._burn_peak is None else max(self._burn_peak, flow)
+            if flame_lost and duration < TAKEN_SECONDS:
+                return
             cut_out = duration < CUT_OUT_SECONDS and on_phase
             if cut_out or duration >= TAKEN_SECONDS:
                 # Taken also when the on-phase ended first and the boiler burned on

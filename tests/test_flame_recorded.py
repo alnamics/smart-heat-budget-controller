@@ -22,12 +22,14 @@ import pytest
 from custom_components.smart_heat_budget.boiler import BoilerState
 from custom_components.smart_heat_budget.const import BlockStatus, BoilerStatus
 from custom_components.smart_heat_budget.flame import BlockState, Flame
+from custom_components.smart_heat_budget.flow_guard import CUT_OUT_SECONDS, FlowGuard
 
 BURNS: list[dict[str, Any]] = json.loads(
     (Path(__file__).parent / "data" / "recorded_block_burns.json").read_text()
 )
 BLOCK_ON = BlockState(status=BlockStatus.ON, on_seconds=7200)
 UPDATE_SECONDS = 5
+LOOPS = frozenset({"climate.room"})
 
 
 class Player:
@@ -35,6 +37,7 @@ class Player:
 
     def __init__(self) -> None:
         self.flame = Flame()
+        self.guard = FlowGuard()
         self.now = 1000.0
 
     def update(
@@ -54,6 +57,18 @@ class Player:
                     relative_modulation_level=0.0,
                 ),
                 BLOCK_ON,
+            )
+            # In the climate's order: the flame is judged before the guard learns
+            self.guard.update(
+                self.now,
+                flame=flame,
+                hot_water=hot_water,
+                on_phase=True,
+                loops=LOOPS,
+                flow=flow,
+                return_temperature=25.0,
+                setpoint=setpoint,
+                flame_lost=self.flame.last_burn_lost,
             )
 
     def play(
@@ -175,3 +190,25 @@ def test_hot_water_excuses_only_the_last_lost_flame() -> None:
         player.now += UPDATE_SECONDS
         player.update(flame=False, setpoint=45.0, flow=40.0, hot_water=True)
     assert len(player.flame.flame_loss_ends) == 1
+
+
+@pytest.mark.parametrize("burn", burns("flame_lost"))
+def test_a_lost_flame_does_not_teach_the_flow_guard(burn: dict[str, Any]) -> None:
+    player = Player()
+    for _ in range(3):
+        player.play(burn)
+        player.now += 600
+
+    # A long burn took the heat before its flame was lost; a short one says nothing
+    assert not player.guard.water_limited
+    assert not player.guard.wait(player.now, flame=False, loops=LOOPS, water=40.0, setpoint=45.0)
+
+
+@pytest.mark.parametrize("burn", burns("cut_out"))
+def test_a_cut_out_still_teaches_the_flow_guard(burn: dict[str, Any]) -> None:
+    player = Player()
+    for _ in range(3):
+        player.play(burn)
+        player.now += 600
+
+    assert player.guard.too_little_flow(LOOPS) is (burn["duration"] < CUT_OUT_SECONDS)
